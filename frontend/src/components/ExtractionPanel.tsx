@@ -32,7 +32,6 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
   editedTranslation,
   savedVocab,
   onEditSentence,
-  onEditTranslation,
   onRemoveStarredSentence,
   onMarkSentenceExtracted,
   onUpdateVocab,
@@ -341,7 +340,6 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
             sortedStarred.map((idx) => {
               const sub = subtitles[idx];
               const sentenceVal = editedText[idx] ?? sub?.text_en ?? '';
-              const transVal = editedTranslation[idx] ?? sub?.text_kr ?? '';
               const timeStr =
                 sub && sub.start_ms !== undefined && sub.end_ms !== undefined
                   ? `${formatTime(sub.start_ms)} ~ ${formatTime(sub.end_ms)}`
@@ -381,15 +379,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
                     value={sentenceVal}
                     onChange={(e) => onEditSentence(idx, e.target.value)}
                     placeholder="영어 문장"
-                    className="w-full rounded-lg bg-surface border border-line px-2.5 py-2 text-[13px] text-ink outline-none focus:border-accent resize-y"
-                  />
-
-                  <input
-                    type="text"
-                    value={transVal}
-                    onChange={(e) => onEditTranslation(idx, e.target.value)}
-                    placeholder="한국어 뜻 (비어있으면 Anki 전송 시 AI 자동 번역)"
-                    className="w-full h-8 rounded-lg bg-surface border border-line px-2.5 text-xs text-good placeholder:text-ink-3 outline-none focus:border-accent"
+                    className="w-full rounded-lg bg-surface border border-line px-2.5 py-2 text-[15px] leading-relaxed text-ink outline-none focus:border-accent resize-y"
                   />
                 </div>
               );

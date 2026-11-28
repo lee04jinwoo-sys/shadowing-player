@@ -135,5 +135,14 @@ describe('ExtractionPanel', () => {
       await waitFor(() => expect(sent).toHaveLength(2));
       expect(sent.sort()).toEqual(['First line.', 'Third line.']);
     });
+
+    it('hides the Korean translation input and uses larger text for the English sentence', () => {
+      renderPanel([]);
+      expect(
+        screen.queryByPlaceholderText('한국어 뜻 (비어있으면 Anki 전송 시 AI 자동 번역)'),
+      ).toBeNull();
+      const textareas = screen.getAllByPlaceholderText('영어 문장');
+      expect(textareas[0].className).toContain('text-[15px]');
+    });
   });
 });
