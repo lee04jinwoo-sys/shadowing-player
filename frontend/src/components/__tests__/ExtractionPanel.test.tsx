@@ -119,21 +119,24 @@ describe('ExtractionPanel', () => {
     });
 
     it('bulk send skips sentences that were already extracted', async () => {
-      const sent: string[] = [];
+      let sentItems: Array<{ sentence: string; translation?: string }> = [];
       vi.stubGlobal(
         'fetch',
         vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
           const url = typeof input === 'string' ? input : input.toString();
-          if (url.startsWith('/api/anki/add-sentence') && init?.body) {
-            sent.push(JSON.parse(String(init.body)).sentence);
+          if (url.startsWith('/api/anki/add-sentences-bulk') && init?.body) {
+            sentItems = JSON.parse(String(init.body)).items;
           }
-          return new Response(JSON.stringify({ success: true }), { status: 200 });
+          return new Response(
+            JSON.stringify({ success: true, count: sentItems.length, total: sentItems.length, skipped: 0 }),
+            { status: 200 },
+          );
         }),
       );
       renderPanel([1]);
       fireEvent.click(screen.getByRole('button', { name: /문장 전체 Anki 전송/ }));
-      await waitFor(() => expect(sent).toHaveLength(2));
-      expect(sent.sort()).toEqual(['First line.', 'Third line.']);
+      await waitFor(() => expect(sentItems).toHaveLength(2));
+      expect(sentItems.map((i) => i.sentence).sort()).toEqual(['First line.', 'Third line.']);
     });
 
     it('hides the Korean translation input and uses larger text for the English sentence', () => {

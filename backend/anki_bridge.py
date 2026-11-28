@@ -96,6 +96,40 @@ def add_sentence_to_anki(sentence: str, translation: str = "") -> dict:
         return {"success": False, "error": str(e)}
 
 
+def add_sentences_bulk_to_anki(items: List[Dict[str, str]]) -> dict:
+    """Delegates bulk sentence creation to Anki Manager Gateway (/api/cards/sentence/bulk)."""
+    clean_items = [
+        {"sentence": (item.get("sentence") or "").strip(), "translation": (item.get("translation") or "").strip()}
+        for item in items
+        if (item.get("sentence") or "").strip()
+    ]
+    if not clean_items:
+        return {"success": True, "count": 0, "total": 0, "skipped": 0}
+
+    url = f"{ANKI_MANAGER_URL}/api/cards/sentence/bulk"
+    payload = {
+        "items": clean_items,
+        "auto_enrich": True,
+        "generate_audio": True,
+    }
+    try:
+        res = _request("post", url, json=payload, timeout=120)
+        data = res.json()
+        if res.status_code == 200:
+            return {
+                "success": bool(data.get("success", True)),
+                "count": int(data.get("count", 0)),
+                "total": int(data.get("total", len(clean_items))),
+                "skipped": int(data.get("skipped", 0)),
+            }
+        return {"success": False, "error": data.get("detail", "Failed to bulk add sentence cards")}
+    except requests.exceptions.ConnectionError:
+        return {"success": False, "error": _UNREACHABLE}
+    except Exception as e:
+        logger.error(f"Error in add_sentences_bulk_to_anki gateway call: {e}")
+        return {"success": False, "error": str(e)}
+
+
 def add_vocab_to_anki(word: str, meaning: str = "", pos: str = "",
                       example: str = "", explanation: str = "") -> dict:
     """Delegates single vocabulary creation to Anki Manager Gateway.

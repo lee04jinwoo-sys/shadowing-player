@@ -74,6 +74,50 @@ export async function addSentenceToAnki(
   }
 }
 
+export async function addSentencesBulkToAnki(
+  items: Array<{ sentence: string; translation?: string }>,
+): Promise<{ success: boolean; count: number; total: number; skipped: number; error?: string }> {
+  try {
+    const res = await fetch('/api/anki/add-sentences-bulk', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
+      count?: number;
+      total?: number;
+      skipped?: number;
+      detail?: string;
+      error?: string;
+    };
+    if (!res.ok) {
+      return {
+        success: false,
+        count: 0,
+        total: items.length,
+        skipped: 0,
+        error: data.detail || data.error || '일괄 전송 실패',
+      };
+    }
+    return {
+      success: Boolean(data.success),
+      count: data.count ?? 0,
+      total: data.total ?? items.length,
+      skipped: data.skipped ?? 0,
+      error: data.error,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      count: 0,
+      total: items.length,
+      skipped: 0,
+      error: err instanceof Error ? err.message : '일괄 전송 실패',
+    };
+  }
+}
+
 export async function getAIExplanation(
   sentence: string,
 ): Promise<{ success: boolean; explanation?: string; error?: string }> {

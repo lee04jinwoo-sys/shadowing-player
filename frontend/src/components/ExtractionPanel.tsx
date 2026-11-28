@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, Download, Loader2, MessageSquare, Send, Table2, Trash2 } from 'lucide-react';
 import type { ExportItemPayload, ExtractionTab, SavedVocabItem, SubtitleItem } from '../types';
 import { formatTime } from '../utils/subtitles';
-import { addSentenceToAnki, addVocabCardToAnki, exportApkg, exportCsv } from '../api';
+import { addSentencesBulkToAnki, addSentenceToAnki, addVocabCardToAnki, exportApkg, exportCsv } from '../api';
 
 interface ExtractionPanelProps {
   subtitles: SubtitleItem[];
@@ -166,39 +166,38 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
       onToast('서버 Anki에 연결되어 있지 않습니다.', 'warn');
       return;
     }
-    setExportingKind('anki');
-    const total = sortedStarred.length;
-    let completed = 0;
-    let succeeded = 0;
-    setBulkProgressText(`문장 전송 중... (0/${total})`);
+    const pendingEntries = sortedStarred
+      .map((idx) => {
+        const sub = subtitles[idx];
+        const sentence = (editedText[idx] ?? sub?.text_en ?? '').trim();
+        const translation = (editedTranslation[idx] ?? sub?.text_kr ?? '').trim();
+        return { idx, sentence, translation };
+      })
+      .filter((entry) => entry.sentence.length > 0);
 
-    const CHUNK = 4;
-    for (let i = 0; i < sortedStarred.length; i += CHUNK) {
-      const chunk = sortedStarred.slice(i, i + CHUNK);
-      await Promise.all(
-        chunk.map(async (idx) => {
-          const sub = subtitles[idx];
-          const sentence = (editedText[idx] ?? sub?.text_en ?? '').trim();
-          const translation = (editedTranslation[idx] ?? sub?.text_kr ?? '').trim();
-          if (sentence) {
-            try {
-              const res = await addSentenceToAnki(sentence, translation);
-              if (res.success || res.duplicate || res.note_id) {
-                succeeded += 1;
-                onMarkSentenceExtracted(idx);
-              }
-            } catch {
-              // continue batch
-            }
-          }
-          completed += 1;
-          setBulkProgressText(`문장 전송 중... (${completed}/${total})`);
-        }),
+    if (pendingEntries.length === 0) return;
+
+    setExportingKind('anki');
+    setBulkProgressText(`Claude 배치 번역 및 Anki 전송 중... (${pendingEntries.length}문장)`);
+
+    try {
+      const res = await addSentencesBulkToAnki(
+        pendingEntries.map(({ sentence, translation }) => ({ sentence, translation })),
       );
+      if (res.success) {
+        pendingEntries.forEach(({ idx }) => onMarkSentenceExtracted(idx));
+        const skippedNote = res.skipped > 0 ? ` (중복 등 ${res.skipped}건 건너뜀)` : '';
+        setBulkProgressText(`완료 (${res.count}/${res.total} 문장 전송)`);
+        onToast(`${res.count}/${res.total} 문장을 Anki에 저장했습니다.${skippedNote}`, 'success');
+      } else {
+        setBulkProgressText('전송 실패');
+        onToast(res.error || '일괄 전송 실패', 'error');
+      }
+    } catch (err) {
+      setBulkProgressText('전송 실패');
+      onToast(err instanceof Error ? err.message : '일괄 전송 실패', 'error');
     }
 
-    setBulkProgressText(`완료 (${succeeded}/${total} 문장 전송)`);
-    onToast(`${succeeded}/${total} 문장을 Anki에 저장했습니다.`, succeeded > 0 ? 'success' : 'error');
     if (bulkTimerRef.current !== null) window.clearTimeout(bulkTimerRef.current);
     bulkTimerRef.current = window.setTimeout(() => {
       bulkTimerRef.current = null;
