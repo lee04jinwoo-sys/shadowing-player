@@ -34,7 +34,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       data-testid="study-panel"
       style={{ '--sidebar-w': `${width}px` } as React.CSSProperties}
-      className="relative flex flex-col bg-card border-t lg:border-t-0 lg:border-l border-line h-[52vh] min-h-[340px] lg:h-full lg:min-h-0 lg:w-[var(--sidebar-w)] shrink-0 overflow-hidden"
+      className="relative flex flex-col bg-panel border-t lg:border-t-0 lg:border-l border-panel-line h-[52vh] min-h-[340px] lg:h-full lg:min-h-0 lg:w-[var(--sidebar-w)] shrink-0 overflow-hidden"
     >
       {/* Desktop resize handle */}
       <div
@@ -47,7 +47,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Mode Selector */}
       <div className="border-b border-line px-3 py-2 shrink-0">
-        <div className="grid grid-cols-3 rounded-lg bg-seg-track p-0.5 gap-0.5">
+        <div className="grid grid-cols-3 rounded-xl bg-seg-panel border border-seg-panel-line p-1 gap-1.5">
           {tabs.map((tab) => {
             const active = activeMode === tab.id;
             return (
@@ -55,9 +55,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onChangeMode(tab.id)}
-                className={`inline-flex items-center justify-center gap-1.5 h-8 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 h-7 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'bg-seg-active text-ink font-semibold'
+                    ? 'bg-seg-panel-active text-ink font-semibold'
                     : 'text-ink-2 hover:text-ink'
                 }`}
               >

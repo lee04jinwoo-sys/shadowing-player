@@ -35,13 +35,16 @@ describe('essay design match: segmented tabs', () => {
     expect(darkBlock).toContain('--seg-active: #383838;');
   });
 
+  it('header tabs use the segment tokens', () => {
+    expect(header).toContain('bg-seg-track');
+    expect(header).toContain('bg-seg-active');
+  });
+
   it.each([
     ['Header', header],
     ['Sidebar', sidebar],
     ['ExtractionPanel', extraction],
-  ])('%s tabs use the segment tokens and ink-2 for inactive', (_name, src) => {
-    expect(src).toContain('bg-seg-track');
-    expect(src).toContain('bg-seg-active');
+  ])('%s tabs use ink-2 for inactive and no card shadow on active', (_name, src) => {
     expect(src).not.toMatch(/: 'text-ink-3 hover:text-ink'/);
     expect(src).not.toContain("'bg-card text-ink font-semibold card-surface'");
   });
@@ -84,5 +87,46 @@ describe('essay design match: misc', () => {
   it('cards have no drop shadow (essay renders none)', () => {
     const rule = css.match(/:root\[data-theme="light"\] \.card-surface\s*\{([\s\S]*?)\}/)?.[1] ?? '';
     expect(rule).not.toContain('rgba(15, 15, 15');
+  });
+});
+
+describe('essay design match: round 2 (panel surface, in-content tabs)', () => {
+  it('defines panel and in-content segment tokens from GrammarlyEditor/CompareTabs', () => {
+    expect(lightBlock).toContain('--panel: rgb(247 246 243 / 0.6);');
+    expect(darkBlock).toContain('--panel: rgb(28 28 28 / 0.9);');
+    expect(lightBlock).toContain('--panel-line: #e9e8e4;');
+    expect(darkBlock).toContain('--panel-line: #2a2a2a;');
+    expect(lightBlock).toContain('--seg-panel: #f0eee6;');
+    expect(darkBlock).toContain('--seg-panel: #252525;');
+    expect(lightBlock).toContain('--seg-panel-active: #ffffff;');
+    expect(darkBlock).toContain('--seg-panel-active: #333333;');
+    expect(lightBlock).toContain('--header-bg: #faf9f6;');
+    expect(darkBlock).toContain('--header-bg: #1c1c1c;');
+  });
+
+  it('study panel sits on the sunken panel surface, not a card', () => {
+    expect(sidebar).toContain('bg-panel');
+    expect(sidebar).toContain('border-panel-line');
+  });
+
+  it.each([
+    ['Sidebar', sidebar],
+    ['ExtractionPanel', extraction],
+  ])('%s uses the in-content tab style (rounded-xl track with border, rounded-lg buttons)', (_n, src) => {
+    expect(src).toContain('rounded-xl bg-seg-panel border border-seg-panel-line p-1');
+    expect(src).toContain('bg-seg-panel-active');
+    expect(src).not.toContain('bg-seg-track');
+  });
+
+  it('header uses the essay header tint and stays 56px including its border', () => {
+    expect(header).toContain('bg-header-bg/95');
+    expect(header).not.toContain('bg-canvas/95');
+  });
+
+  it('player control groups share one track colour', () => {
+    const groups = stage.match(/inline-flex items-center rounded-lg bg-[a-z0-9-/]+ p-0\.5/g) ?? [];
+    expect(groups.length).toBeGreaterThan(0);
+    expect(groups.every((g) => g.includes('bg-seg-track'))).toBe(true);
+    expect(stage).toContain('rounded-lg bg-seg-track px-2.5 h-7');
   });
 });

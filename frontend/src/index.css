@@ -18,6 +18,12 @@
   --seg-active: #383838;
   --control-line: #383838;
   --list-ink: #b0b0b0;
+  --panel: rgb(28 28 28 / 0.9);
+  --panel-line: #2a2a2a;
+  --seg-panel: #252525;
+  --seg-panel-line: #333333;
+  --seg-panel-active: #333333;
+  --header-bg: #1c1c1c;
   --selected-line: #444444;
   --anki-bg: rgb(23 37 84 / 0.4);
   --anki-bg-hover: rgb(23 37 84 / 0.6);
@@ -53,6 +59,12 @@
   --seg-active: #ffffff;
   --control-line: #e2e1db;
   --list-ink: #55534e;
+  --panel: rgb(247 246 243 / 0.6);
+  --panel-line: #e9e8e4;
+  --seg-panel: #f0eee6;
+  --seg-panel-line: #e5e3da;
+  --seg-panel-active: #ffffff;
+  --header-bg: #faf9f6;
   --selected-line: #dedad0;
   --anki-bg: #eff6ff;
   --anki-bg-hover: #dbeafe;
@@ -90,6 +102,12 @@
   --color-seg-active: var(--seg-active);
   --color-control-line: var(--control-line);
   --color-list-ink: var(--list-ink);
+  --color-panel: var(--panel);
+  --color-panel-line: var(--panel-line);
+  --color-seg-panel: var(--seg-panel);
+  --color-seg-panel-line: var(--seg-panel-line);
+  --color-seg-panel-active: var(--seg-panel-active);
+  --color-header-bg: var(--header-bg);
   --color-selected-line: var(--selected-line);
   --color-anki-bg: var(--anki-bg);
   --color-anki-bg-hover: var(--anki-bg-hover);

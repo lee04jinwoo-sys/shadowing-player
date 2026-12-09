@@ -465,7 +465,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
 
           <div className="flex items-center gap-2">
             {/* Video Subtitle Overlay Pills */}
-            <div className="inline-flex items-center rounded-lg bg-surface-2 p-0.5 gap-0.5">
+            <div className="inline-flex items-center rounded-lg bg-seg-track p-0.5 gap-0.5">
               <button
                 type="button"
                 aria-pressed={showEnOverlay}
@@ -473,8 +473,8 @@ export const VideoStage: React.FC<VideoStageProps> = ({
                 title="영상 영어 자막 오버레이 토글"
                 className={`h-6 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                   showEnOverlay
-                    ? 'bg-surface-3 text-accent shadow-[0_1px_0_var(--line-strong)_inset]'
-                    : 'text-ink-3 hover:text-ink'
+                    ? 'bg-seg-active text-ink'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 EN
@@ -486,8 +486,8 @@ export const VideoStage: React.FC<VideoStageProps> = ({
                 title="영상 한국어 자막 오버레이 토글"
                 className={`h-6 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                   showKrOverlay
-                    ? 'bg-surface-3 text-accent shadow-[0_1px_0_var(--line-strong)_inset]'
-                    : 'text-ink-3 hover:text-ink'
+                    ? 'bg-seg-active text-ink'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 KR
@@ -495,7 +495,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
             </div>
 
             {/* Speed Control */}
-            <div className="flex items-center gap-1.5 rounded-lg bg-surface-2/80 px-2.5 h-7">
+            <div className="flex items-center gap-1.5 rounded-lg bg-seg-track px-2.5 h-7">
               <span className="text-[11px] text-ink-3 font-medium">속도</span>
               <input
                 type="range"

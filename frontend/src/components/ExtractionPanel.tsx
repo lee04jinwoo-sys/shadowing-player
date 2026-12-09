@@ -261,13 +261,13 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
     <div className="flex-1 min-h-0 flex flex-col">
       {/* Sub-Tabs */}
       <div className="px-3.5 pt-2.5 pb-2 border-b border-line space-y-2">
-        <div className="grid grid-cols-2 rounded-lg bg-seg-track p-0.5 gap-0.5">
+        <div className="grid grid-cols-2 rounded-xl bg-seg-panel border border-seg-panel-line p-1 gap-1.5">
           <button
             type="button"
             onClick={() => setActiveTab('sentences')}
-            className={`inline-flex items-center justify-center gap-1.5 h-7 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 h-7 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'sentences'
-                ? 'bg-seg-active text-ink font-semibold'
+                ? 'bg-seg-panel-active text-ink font-semibold'
                 : 'text-ink-2 hover:text-ink'
             }`}
           >
@@ -278,9 +278,9 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('words')}
-            className={`inline-flex items-center justify-center gap-1.5 h-7 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 h-7 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'words'
-                ? 'bg-seg-active text-ink font-semibold'
+                ? 'bg-seg-panel-active text-ink font-semibold'
                 : 'text-ink-2 hover:text-ink'
             }`}
           >

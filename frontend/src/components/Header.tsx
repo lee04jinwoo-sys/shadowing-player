@@ -78,14 +78,14 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   const pill =
-    'inline-flex items-center gap-1.5 h-[26px] px-2.5 rounded-full border border-line bg-card text-xs font-medium text-ink-2 hover:text-ink hover:border-line-strong transition-colors whitespace-nowrap cursor-pointer';
+    'inline-flex items-center gap-1.5 h-[26px] px-2.5 rounded-full border border-line bg-card text-xs font-semibold text-list-ink hover:text-ink hover:border-line-strong transition-colors whitespace-nowrap cursor-pointer';
 
   const ankiConnectedPill =
     'inline-flex items-center gap-1.5 h-[26px] px-2.5 rounded-full border text-xs font-medium whitespace-nowrap cursor-pointer transition-colors bg-anki-bg border-anki-line text-anki-ink hover:bg-anki-bg-hover';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 sm:px-6 py-2 md:h-14 md:py-0">
+    <header className="sticky top-0 z-40 border-b border-line bg-header-bg/95 backdrop-blur">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 sm:px-6 py-2 md:h-[55px] md:py-0">
         {/* Left: Brand & source tabs */}
         <div className="flex items-center gap-4 sm:gap-6 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
