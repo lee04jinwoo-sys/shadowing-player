@@ -586,7 +586,7 @@ export default function App() {
               className={
                 theaterMode
                   ? 'flex-1 min-h-0 flex flex-col'
-                  : 'card-surface lg:flex-1 lg:min-h-0 flex flex-col rounded-xl border border-line bg-card divide-y divide-line overflow-hidden'
+                  : 'card-surface lg:flex-1 lg:min-h-0 flex flex-col rounded-2xl border border-line bg-card divide-y divide-line overflow-hidden'
               }
             >
               {!theaterMode && (sourceMode === 'local' || sourceMode === 'youtube') && (

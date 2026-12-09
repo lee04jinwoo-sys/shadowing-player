@@ -21,8 +21,8 @@ interface LibrarySidebarProps {
 const cardClass = (active: boolean) =>
   `w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer ${
     active
-      ? 'bg-card border-line-strong card-surface'
-      : 'border-transparent text-ink-2 hover:bg-surface-3/70'
+      ? 'bg-card border-selected-line'
+      : 'border-transparent text-list-ink hover:bg-surface-3/70'
   }`;
 
 /** Left rail: the episode library (local) or URL form + history (YouTube), Daily English Essay style. */
@@ -92,7 +92,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="에피소드 검색..."
-                  className="w-full pl-8 pr-3 py-1.5 bg-card border border-line rounded-md text-xs text-ink placeholder:text-ink-3 outline-none focus:border-ink-3 transition-colors"
+                  className="w-full pl-8 pr-3 py-1.5 bg-card border border-control-line rounded-md text-xs text-ink placeholder:text-ink-3 outline-none focus:border-ink-3 transition-colors"
                 />
               </div>
             </div>
@@ -160,7 +160,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
                   }
                 }}
                 placeholder="URL 또는 Video ID를 붙여넣으세요..."
-                className="w-full px-3 py-1.5 bg-card border border-line rounded-md text-xs text-ink placeholder:text-ink-3 outline-none focus:border-ink-3 transition-colors"
+                className="w-full px-3 py-1.5 bg-card border border-control-line rounded-md text-xs text-ink placeholder:text-ink-3 outline-none focus:border-ink-3 transition-colors"
               />
               <button
                 type="button"

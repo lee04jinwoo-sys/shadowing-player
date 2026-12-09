@@ -47,7 +47,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Mode Selector */}
       <div className="border-b border-line px-3 py-2 shrink-0">
-        <div className="grid grid-cols-3 rounded-lg bg-surface-3 p-0.5 gap-0.5">
+        <div className="grid grid-cols-3 rounded-lg bg-seg-track p-0.5 gap-0.5">
           {tabs.map((tab) => {
             const active = activeMode === tab.id;
             return (
@@ -57,8 +57,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => onChangeMode(tab.id)}
                 className={`inline-flex items-center justify-center gap-1.5 h-8 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'bg-card text-ink font-semibold card-surface'
-                    : 'text-ink-3 hover:text-ink'
+                    ? 'bg-seg-active text-ink font-semibold'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 <span>{tab.icon}</span>

@@ -66,7 +66,7 @@ export const Header: React.FC<HeaderProps> = ({
   const statusInfo = ANKI_STATUS_INFO[ankiStatus.reason] ?? ANKI_STATUS_INFO.gateway_unreachable;
 
   const dotClass = ankiStatus.connected
-    ? 'bg-good'
+    ? 'bg-anki-dot'
     : ankiStatus.reason === 'anki_down'
       ? 'bg-warn'
       : 'bg-danger';
@@ -78,7 +78,10 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   const pill =
-    'inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-line bg-card text-xs font-medium text-ink-2 hover:text-ink hover:border-line-strong transition-colors whitespace-nowrap cursor-pointer';
+    'inline-flex items-center gap-1.5 h-[26px] px-2.5 rounded-full border border-line bg-card text-xs font-medium text-ink-2 hover:text-ink hover:border-line-strong transition-colors whitespace-nowrap cursor-pointer';
+
+  const ankiConnectedPill =
+    'inline-flex items-center gap-1.5 h-[26px] px-2.5 rounded-full border text-xs font-medium whitespace-nowrap cursor-pointer transition-colors bg-anki-bg border-anki-line text-anki-ink hover:bg-anki-bg-hover';
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur">
@@ -94,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <nav
             aria-label="영상 소스 전환"
-            className="inline-flex items-center rounded-lg bg-surface-3 p-0.5 shrink-0"
+            className="inline-flex items-center rounded-lg bg-seg-track p-0.5 shrink-0"
           >
             {sourceTabs.map((tab) => {
               const active = sourceMode === tab.id;
@@ -106,8 +109,8 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => onChangeSource(tab.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-card text-ink font-semibold card-surface'
-                      : 'text-ink-3 hover:text-ink'
+                      ? 'bg-seg-active text-ink font-semibold'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   {tab.icon}
@@ -120,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right: status pills & utilities */}
         <div className="flex items-center justify-end gap-1.5 sm:gap-2">
-          <button type="button" onClick={onRecheckAnki} title={statusInfo.title} className={pill}>
+          <button type="button" onClick={onRecheckAnki} title={statusInfo.title} className={ankiStatus.connected ? ankiConnectedPill : pill}>
             {ankiChecking ? (
               <RefreshCw className="w-3 h-3 animate-spin shrink-0" />
             ) : (
@@ -154,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onCycleTheme}
             aria-label={`테마 전환 (${THEME_TITLES[themePref]})`}
             title={THEME_TITLES[themePref]}
-            className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-card text-ink-2 hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
+            className="grid h-[30px] w-[30px] place-items-center rounded-lg border border-control-line bg-seg-track text-ink-2 hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
           >
             {themePref === 'system' ? <Monitor className="w-4 h-4" /> : theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
           </button>

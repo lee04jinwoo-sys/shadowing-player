@@ -41,7 +41,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
   };
 
   const pillBase =
-    'inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-xs font-medium transition-colors whitespace-nowrap cursor-pointer';
+    'inline-flex items-center gap-1.5 h-[26px] px-2.5 rounded-full border text-xs font-medium transition-colors whitespace-nowrap cursor-pointer';
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-line shrink-0">

@@ -253,7 +253,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
                 type="button"
                 aria-label="영상 재생 시작"
                 onClick={onTogglePlay}
-                className="grid h-12 w-12 place-items-center rounded-full bg-accent hover:bg-accent-hover text-accent-ink shadow-lg transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+                className="grid h-12 w-12 place-items-center rounded-full bg-white hover:bg-white/90 text-[#191919] shadow-lg transition-transform hover:scale-105 active:scale-95 cursor-pointer"
               >
                 <Play className="w-5 h-5 fill-current ml-0.5" />
               </button>
@@ -262,8 +262,8 @@ export const VideoStage: React.FC<VideoStageProps> = ({
                   {mediaTitle || '재생 준비 완료'}
                 </p>
                 <p className="text-[11px] text-[#a7b0c0]">
-                  <span className="font-mono text-accent">Space</span> 재생 ·{' '}
-                  <span className="font-mono text-accent">← →</span> 문장 이동
+                  <span className="font-mono text-white">Space</span> 재생 ·{' '}
+                  <span className="font-mono text-white">← →</span> 문장 이동
                   {totalSubtitles > 0 && ` · 자막 ${totalSubtitles}줄`}
                 </p>
               </div>

@@ -261,14 +261,14 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
     <div className="flex-1 min-h-0 flex flex-col">
       {/* Sub-Tabs */}
       <div className="px-3.5 pt-2.5 pb-2 border-b border-line space-y-2">
-        <div className="grid grid-cols-2 rounded-lg bg-surface-3 p-0.5 gap-0.5">
+        <div className="grid grid-cols-2 rounded-lg bg-seg-track p-0.5 gap-0.5">
           <button
             type="button"
             onClick={() => setActiveTab('sentences')}
             className={`inline-flex items-center justify-center gap-1.5 h-7 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'sentences'
-                ? 'bg-card text-ink font-semibold card-surface'
-                : 'text-ink-3 hover:text-ink'
+                ? 'bg-seg-active text-ink font-semibold'
+                : 'text-ink-2 hover:text-ink'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
@@ -280,8 +280,8 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
             onClick={() => setActiveTab('words')}
             className={`inline-flex items-center justify-center gap-1.5 h-7 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'words'
-                ? 'bg-card text-ink font-semibold card-surface'
-                : 'text-ink-3 hover:text-ink'
+                ? 'bg-seg-active text-ink font-semibold'
+                : 'text-ink-2 hover:text-ink'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
@@ -314,7 +314,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
             type="button"
             disabled={!hasCurrentItems || exportingKind !== null}
             onClick={activeTab === 'sentences' ? handleBulkExportSentences : handleBulkExportVocab}
-            className="inline-flex items-center gap-1.5 h-7 px-3 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 text-accent-ink text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 text-accent-ink text-xs font-medium transition-colors whitespace-nowrap cursor-pointer"
           >
             {exportingKind === 'anki' ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
