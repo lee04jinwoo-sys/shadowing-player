@@ -63,7 +63,7 @@ export const ListeningPanel: React.FC<ListeningPanelProps> = ({
     <div className="flex-1 min-h-0 flex flex-col">
       {/* Sub-header toolbar */}
       <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-line bg-surface-2/30">
-        <span className="num text-[11px] font-medium text-ink-3">
+        <span className="num text-xs font-semibold text-ink">
           자막 {subtitles.length > 0 ? `${subtitles.length}줄` : '목록'}
         </span>
 

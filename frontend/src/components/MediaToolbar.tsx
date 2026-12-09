@@ -41,7 +41,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
   };
 
   const pillBase =
-    'inline-flex items-center gap-1.5 h-[26px] px-2.5 rounded-full border text-xs font-medium transition-colors whitespace-nowrap cursor-pointer';
+    'inline-flex items-center gap-1.5 h-[26px] px-2.5 rounded-full border text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer';
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-line shrink-0">
@@ -64,7 +64,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
                 ? 'border-good/40 bg-good/10 text-good'
                 : searchState === 'fail'
                   ? 'border-danger/40 bg-danger/10 text-danger'
-                  : 'border-line bg-card text-ink-2 hover:text-ink hover:border-line-strong'
+                  : 'border-line bg-card text-list-ink hover:text-ink hover:border-line-strong'
             }`}
           >
             {searchState === 'loading' ? (
@@ -90,7 +90,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
             className={`${pillBase} ${
               completed
                 ? 'border-good/40 bg-good/10 text-good'
-                : 'border-line bg-card text-ink-2 hover:text-ink hover:border-line-strong'
+                : 'border-line bg-card text-list-ink hover:text-ink hover:border-line-strong'
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />

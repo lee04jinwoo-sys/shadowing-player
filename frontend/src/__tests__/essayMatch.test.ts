@@ -11,6 +11,7 @@ const header = read('src/components/Header.tsx');
 const sidebar = read('src/components/Sidebar.tsx');
 const extraction = read('src/components/ExtractionPanel.tsx');
 const toolbar = read('src/components/MediaToolbar.tsx');
+const library = read('src/components/LibrarySidebar.tsx');
 const stage = read('src/components/VideoStage.tsx');
 
 const lightBlock = css.match(/:root\[data-theme="light"\]\s*\{([\s\S]*?)\}/)?.[1] ?? '';
@@ -128,5 +129,29 @@ describe('essay design match: round 2 (panel surface, in-content tabs)', () => {
     expect(groups.length).toBeGreaterThan(0);
     expect(groups.every((g) => g.includes('bg-seg-track'))).toBe(true);
     expect(stage).toContain('rounded-lg bg-seg-track px-2.5 h-7');
+  });
+});
+
+describe('essay design match: round 3 (label contrast, mono, secondary buttons)', () => {
+  const listening = read('src/components/ListeningPanel.tsx');
+
+  it('section labels use essay label contrast', () => {
+    expect(library).toContain('px-1 text-xs font-medium text-ink-2');
+    expect(listening).toContain('num text-xs font-semibold text-ink');
+  });
+
+  it('uses the system mono stack like essay and no JetBrains Mono webfont', () => {
+    expect(css).toMatch(/--font-mono:\s*ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;/);
+    expect(html).not.toContain('JetBrains');
+  });
+
+  it('episode code uses sans tabular numbers like essay dates', () => {
+    expect(library).not.toContain('num font-mono font-semibold text-ink');
+  });
+
+  it('toolbar pills and theme button use the stronger secondary ink', () => {
+    expect(toolbar).toContain('rounded-full border text-xs font-semibold');
+    expect(toolbar).not.toMatch(/'[^']*text-ink-2[^']*'/);
+    expect(header).toContain('border-control-line bg-seg-track text-list-ink');
   });
 });

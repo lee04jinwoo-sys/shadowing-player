@@ -73,7 +73,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
         {sourceMode === 'local' ? (
           <>
             <div className="p-3 border-b border-line space-y-2 shrink-0">
-              <div className="flex items-center justify-between px-1 text-xs font-medium text-ink-3">
+              <div className="flex items-center justify-between px-1 text-xs font-medium text-ink-2">
                 <span className="num">에피소드 목록 ({episodes.length})</span>
                 <button
                   type="button"
@@ -120,7 +120,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
                       className={cardClass(selected)}
                     >
                       <span className="flex items-center gap-1.5 text-[11px]">
-                        <span className="num font-mono font-semibold text-ink">{ep.ep_key.toUpperCase()}</span>
+                        <span className="num font-semibold text-ink">{ep.ep_key.toUpperCase()}</span>
                         <span className="px-1.5 rounded bg-surface-3 text-ink-2 text-[10px] uppercase">
                           {ep.format}
                         </span>
@@ -148,7 +148,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
         ) : (
           <>
             <div className="p-3 border-b border-line space-y-2 shrink-0">
-              <div className="px-1 text-xs font-medium text-ink-3">YouTube 링크</div>
+              <div className="px-1 text-xs font-medium text-ink-2">YouTube 링크</div>
               <input
                 type="text"
                 value={youtubeUrl}

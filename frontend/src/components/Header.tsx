@@ -157,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onCycleTheme}
             aria-label={`테마 전환 (${THEME_TITLES[themePref]})`}
             title={THEME_TITLES[themePref]}
-            className="grid h-[30px] w-[30px] place-items-center rounded-lg border border-control-line bg-seg-track text-ink-2 hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
+            className="grid h-[30px] w-[30px] place-items-center rounded-lg border border-control-line bg-seg-track text-list-ink hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
           >
             {themePref === 'system' ? <Monitor className="w-4 h-4" /> : theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
           </button>
