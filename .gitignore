@@ -31,3 +31,6 @@ videos/*
 node_modules/
 logs/
 .pytest_cache/
+
+# Launcher output
+.launcher.log*
