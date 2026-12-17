@@ -1,88 +1,89 @@
+@import "../../.styleseed/palette.css";
+@import "../../.styleseed/system.css";
 @import "tailwindcss";
 
 :root {
   color-scheme: dark;
-  --canvas: #191919;
-  --surface: #202020;
-  --surface-2: #252525;
-  --surface-3: #2d2d2d;
-  --stage: #141414;
-  --rail: #202020;
-  --card: #252525;
-  --line: #333333;
-  --line-strong: #444444;
-  --ink: #e6e6e6;
-  --ink-2: #9b9a97;
-  --ink-3: #6b6a67;
-  --seg-track: #282828;
-  --seg-active: #383838;
-  --control-line: #383838;
-  --list-ink: #b0b0b0;
-  --panel: rgb(28 28 28 / 0.9);
-  --panel-line: #2a2a2a;
-  --seg-panel: #252525;
-  --seg-panel-line: #333333;
-  --seg-panel-active: #333333;
-  --header-bg: #1c1c1c;
-  --selected-line: #444444;
-  --anki-bg: rgb(23 37 84 / 0.4);
-  --anki-bg-hover: rgb(23 37 84 / 0.6);
-  --anki-line: #1e40af;
-  --anki-ink: #93c5fd;
-  --anki-dot: #3b82f6;
+  --canvas: #14161a;
+  --surface: #1d2026;
+  --surface-2: #242830;
+  --surface-3: #2d323d;
+  --stage: #0d0f12;
+  --rail: #191c22;
+  --card: #1d2026;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: #323845;
+  --ink: #f2f4f6;
+  --ink-2: #9ea6b2;
+  --ink-3: #6c7482;
+  --seg-track: #242830;
+  --seg-active: #343a47;
+  --control-line: #323845;
+  --list-ink: #cfd5df;
+  --panel: #1a1d23;
+  --panel-line: rgba(255, 255, 255, 0.07);
+  --seg-panel: #242830;
+  --seg-panel-line: rgba(255, 255, 255, 0.07);
+  --seg-panel-active: #343a47;
+  --header-bg: #1a1d23;
+  --selected-line: #4f83d1;
+  --anki-bg: rgb(79 131 209 / 0.16);
+  --anki-bg-hover: rgb(79 131 209 / 0.25);
+  --anki-line: rgb(109 159 234 / 0.35);
+  --anki-ink: #95c0ff;
+  --anki-dot: #4f83d1;
 
-  /* Accent = ink. 강조는 브랜드 색이 아니라 앰버 하이라이트(--warn)가 맡는다. */
-  --accent: #e6e6e6;
-  --accent-hover: #ffffff;
-  --accent-ink: #191919;
-  --good: #6ccf9c;
-  --warn: #fbbf24;
-  --danger: #f08a85;
-  --info: #38bdf8;
+  --accent: #4f83d1;
+  --accent-hover: #6d9fea;
+  --accent-ink: #ffffff;
+  --good: #52c97a;
+  --warn: #f0b95b;
+  --danger: #ff7f7a;
+  --info: #6d9fea;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --canvas: #fcfbf9;
-  --surface: #ffffff;
-  --surface-2: #f7f6f3;
-  --surface-3: #f1f0ec;
-  --stage: #141414;
-  --rail: #f7f6f3;
-  --card: #ffffff;
-  --line: #e9e8e4;
-  --line-strong: #d6d4cc;
-  --ink: #37352f;
-  --ink-2: #787774;
-  --ink-3: #a8a7a1;
-  --seg-track: #efeee9;
+  --canvas: var(--ss-background);
+  --surface: var(--ss-surface);
+  --surface-2: #f4f7fb;
+  --surface-3: #e7eef7;
+  --stage: #0d0f12;
+  --rail: #f4f7fb;
+  --card: var(--ss-surface);
+  --line: rgba(10, 11, 13, 0.08);
+  --line-strong: var(--ss-border);
+  --ink: var(--ss-foreground);
+  --ink-2: var(--ss-muted-foreground);
+  --ink-3: #767d87;
+  --seg-track: #e6ecf4;
   --seg-active: #ffffff;
-  --control-line: #e2e1db;
-  --list-ink: #55534e;
-  --panel: rgb(247 246 243 / 0.6);
-  --panel-line: #e9e8e4;
-  --seg-panel: #f0eee6;
-  --seg-panel-line: #e5e3da;
+  --control-line: rgba(10, 11, 13, 0.1);
+  --list-ink: #2c3138;
+  --panel: var(--ss-surface);
+  --panel-line: rgba(10, 11, 13, 0.07);
+  --seg-panel: #edf2f8;
+  --seg-panel-line: rgba(10, 11, 13, 0.06);
   --seg-panel-active: #ffffff;
-  --header-bg: #faf9f6;
-  --selected-line: #dedad0;
-  --anki-bg: #eff6ff;
-  --anki-bg-hover: #dbeafe;
-  --anki-line: #bfdbfe;
-  --anki-ink: #1e40af;
-  --anki-dot: #3b82f6;
+  --header-bg: var(--ss-surface);
+  --selected-line: var(--ss-primary);
+  --anki-bg: #e8f1ff;
+  --anki-bg-hover: #d8e7ff;
+  --anki-line: #b8d4ff;
+  --anki-ink: #1b4b99;
+  --anki-dot: #3182f6;
 
-  --accent: #37352f;
-  --accent-hover: #1f1e1b;
-  --accent-ink: #ffffff;
-  --good: #2f8f5b;
-  --warn: #b9770e;
-  --danger: #d44c47;
-  --info: #0284c7;
+  --accent: var(--ss-primary);
+  --accent-hover: #24539a;
+  --accent-ink: var(--ss-primary-foreground);
+  --good: var(--ss-success);
+  --warn: var(--ss-warning);
+  --danger: var(--ss-danger);
+  --info: var(--ss-primary);
 }
 
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Lora", Georgia, "Noto Serif KR", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -140,7 +141,7 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
     color: var(--ink);
   }
 
@@ -152,6 +153,17 @@
   select option {
     background-color: var(--surface);
     color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -186,7 +198,7 @@
 }
 
 .word-token:hover {
-  background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  background-color: color-mix(in srgb, var(--accent) 18%, transparent);
   color: var(--accent);
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
@@ -194,7 +206,7 @@
 }
 
 .word-token.token-selected {
-  background-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  background-color: color-mix(in srgb, var(--accent) 22%, transparent);
   color: var(--ink);
   border-bottom: 2px solid var(--accent);
   text-decoration: none;
@@ -266,13 +278,13 @@ input[type="range"].studio-slider::-webkit-slider-thumb:hover {
   display: none;
 }
 
-/* Editorial frame elevation & light-mode crisp depth */
+/* Toss calm-consumer soft elevation in light mode */
 .card-surface {
   box-shadow: none;
 }
 
 :root[data-theme="light"] .card-surface {
-  box-shadow: none;
+  box-shadow: 0 2px 10px rgba(10, 11, 13, 0.04);
 }
 
 /* Loading skeleton shimmer */

@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Compass,
+  Film,
   FolderOpen,
   Keyboard,
   Monitor,
@@ -89,15 +90,15 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Left: Brand & source tabs */}
         <div className="flex items-center gap-4 sm:gap-6 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
-            <span aria-hidden="true" className="text-xl">🎬</span>
-            <h1 className="font-serif text-lg font-semibold tracking-tight text-ink whitespace-nowrap">
+            <Film aria-hidden="true" className="w-4 h-4 text-accent shrink-0" />
+            <h1 className="text-base font-bold tracking-tight text-ink whitespace-nowrap">
               Shadowing Player
             </h1>
           </div>
 
           <nav
             aria-label="영상 소스 전환"
-            className="inline-flex items-center rounded-lg bg-seg-track p-0.5 shrink-0"
+            className="inline-flex items-center rounded-full bg-seg-track p-1 shrink-0"
           >
             {sourceTabs.map((tab) => {
               const active = sourceMode === tab.id;
@@ -107,9 +108,9 @@ export const Header: React.FC<HeaderProps> = ({
                   type="button"
                   title={tab.title}
                   onClick={() => onChangeSource(tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-seg-active text-ink font-semibold'
+                      ? 'bg-seg-active text-ink font-semibold shadow-xs'
                       : 'text-ink-2 hover:text-ink'
                   }`}
                 >

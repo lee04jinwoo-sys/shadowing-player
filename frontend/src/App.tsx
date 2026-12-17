@@ -499,7 +499,10 @@ export default function App() {
   const pendingCount = collections.starredSubtitles.size + pendingVocabCount;
 
   return (
-    <div className="h-screen w-full flex flex-col bg-canvas text-ink overflow-hidden select-none sm:select-auto">
+    <div
+      data-styleseed-recipe="calm-consumer"
+      className="h-screen w-full flex flex-col bg-canvas text-ink overflow-hidden select-none sm:select-auto"
+    >
       {!theaterMode && (
         <Header
           sourceMode={sourceMode}
