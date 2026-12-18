@@ -4,6 +4,7 @@ import type { DiffWordItem, SubtitleItem } from '../types';
 import { compareStrings } from '../utils/dictation';
 import { getSTTListeningState, isSTTSupported, startSTT, stopSTT } from '../utils/stt';
 import { getAIExplanation } from '../api';
+import { useI18n } from '../i18n';
 
 interface DictationPanelProps {
   activeSubIndex: number;
@@ -55,6 +56,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
   onPauseVideo,
   onToast,
 }) => {
+  const { locale, tr } = useI18n();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const aiReqSeqRef = useRef(0);
   const focusTimerRef = useRef<number | null>(null);
@@ -124,7 +126,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
 
   const handleMicToggle = () => {
     if (!isSTTSupported()) {
-      onToast('현재 브라우저는 음성 인식을 지원하지 않습니다. (Chrome/Edge/Safari 권장)', 'warn');
+      onToast(tr('현재 브라우저는 음성 인식을 지원하지 않습니다. (Chrome/Edge/Safari 권장)', '当前浏览器不支持语音识别（建议使用 Chrome/Edge/Safari）。'), 'warn');
       return;
     }
 
@@ -160,18 +162,18 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
     if (!activeSubtitle?.text_en || aiLoading) return;
     const reqSeq = ++aiReqSeqRef.current;
     setAiLoading(true);
-    setAiExplanation('AI가 문장을 분석하고 있습니다...');
+    setAiExplanation(tr('AI가 문장을 분석하고 있습니다...', 'AI 正在解析句子...'));
     try {
-      const res = await getAIExplanation(activeSubtitle.text_en);
+      const res = await getAIExplanation(activeSubtitle.text_en, locale);
       if (reqSeq !== aiReqSeqRef.current) return;
       if (res.success && res.explanation) {
         setAiExplanation(res.explanation);
       } else {
-        setAiExplanation(res.error || 'AI 응답을 가져오는 데 실패했습니다.');
+        setAiExplanation(res.error || tr('AI 응답을 가져오는 데 실패했습니다.', '获取 AI 解析失败。'));
       }
     } catch {
       if (reqSeq !== aiReqSeqRef.current) return;
-      setAiExplanation('AI 응답을 가져오는 데 실패했습니다.');
+      setAiExplanation(tr('AI 응답을 가져오는 데 실패했습니다.', '获取 AI 解析失败。'));
     } finally {
       if (reqSeq === aiReqSeqRef.current) {
         setAiLoading(false);
@@ -210,8 +212,8 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
               <Mic className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h3 className="text-xs font-semibold text-ink">대사 말하기 &amp; 맞추기</h3>
-              <p className="text-[11px] text-ink-3">음성 또는 타이핑 받아쓰기</p>
+              <h3 className="text-xs font-semibold text-ink">{tr('대사 말하기 & 맞추기', '跟读与听写')}</h3>
+              <p className="text-[11px] text-ink-3">{tr('음성 또는 타이핑 받아쓰기', '语音跟读或键盘听写')}</p>
             </div>
           </div>
           {activeSubIndex >= 0 && (
@@ -222,7 +224,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
         </div>
 
         <label htmlFor="dictation-input" className="block text-xs text-ink-2">
-          대사를 듣고 직접 말하거나 타이핑해 보세요
+          {tr('대사를 듣고 직접 말하거나 타이핑해 보세요', '听台词后尝试直接跟读或输入')}
         </label>
 
         <input
@@ -239,7 +241,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
               handlePrimaryAction();
             }
           }}
-          placeholder="타이핑하거나 음성 채점 버튼을 누르세요..."
+          placeholder={tr('타이핑하거나 음성 채점 버튼을 누르세요...', '输入台词或点击语音评分...')}
           className="w-full h-10 px-3 rounded-lg bg-canvas border border-line text-sm text-ink placeholder:text-ink-3 outline-none focus:border-accent disabled:opacity-55 transition-colors"
         />
 
@@ -251,14 +253,14 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
             onClick={handlePrimaryAction}
             className="h-9 px-3 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 text-accent-ink text-xs font-semibold transition-colors cursor-pointer"
           >
-            {dictationChecked ? '다음 대사 (Enter)' : '정답 확인'}
+            {dictationChecked ? tr('다음 대사 (Enter)', '下一句 (Enter)') : tr('정답 확인', '核对答案')}
           </button>
 
           <button
             type="button"
             disabled={activeSubIndex === -1}
             onClick={handleMicToggle}
-            title="마이크로 말해서 쉐도잉 채점하기"
+            title={tr('마이크로 말해서 쉐도잉 채점하기', '使用麦克风跟读评分')}
             className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-medium transition-colors cursor-pointer disabled:opacity-40 ${
               sttListening
                 ? 'bg-danger text-white animate-pulse'
@@ -266,7 +268,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
             }`}
           >
             <Mic className="w-3.5 h-3.5" />
-            <span>{sttListening ? '듣는 중...' : '음성 채점'}</span>
+            <span>{sttListening ? tr('듣는 중...', '正在收音...') : tr('음성 채점', '语音评分')}</span>
           </button>
         </div>
       </div>
@@ -276,7 +278,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
           {score !== null && (
             <div className="space-y-1.5">
               <div className="flex items-baseline justify-between">
-                <span className="text-[11px] font-medium text-ink-3">일치율</span>
+                <span className="text-[11px] font-medium text-ink-3">{tr('일치율', '匹配率')}</span>
                 <span className={`num font-mono text-2xl font-bold leading-none ${scoreColor}`}>
                   {score}%
                 </span>
@@ -297,7 +299,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
               className="inline-flex items-center gap-1 h-7 px-2 rounded-md bg-surface-2/70 hover:bg-surface-3 text-[11px] font-medium text-ink-2 hover:text-ink cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
-              <span>다시 듣기</span>
+              <span>{tr('다시 듣기', '重听')}</span>
             </button>
 
             <button
@@ -313,7 +315,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
               className="inline-flex items-center gap-1 h-7 px-2 rounded-md bg-surface-2/70 hover:bg-surface-3 text-[11px] font-medium text-ink-2 hover:text-ink cursor-pointer"
             >
               <Pencil className="w-3 h-3" />
-              <span>다시 시도</span>
+              <span>{tr('다시 시도', '重试')}</span>
             </button>
 
             <button
@@ -326,7 +328,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
               }`}
             >
               <Star className={`w-3 h-3 ${isStarred ? 'fill-current' : ''}`} />
-              <span>{isStarred ? '보관됨 (A)' : '보관 (A)'}</span>
+              <span>{isStarred ? tr('보관됨 (A)', '已收藏 (A)') : tr('보관 (A)', '收藏 (A)')}</span>
             </button>
 
             <button
@@ -340,7 +342,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
               ) : (
                 <Sparkles className="w-3 h-3" />
               )}
-              <span>AI 설명</span>
+              <span>{tr('AI 설명', 'AI 解析')}</span>
             </button>
           </div>
 
@@ -357,7 +359,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
                 return (
                   <span
                     key={idx}
-                    title={`입력값: ${item.typed || ''}`}
+                    title={tr(`입력값: ${item.typed || ''}`, `输入: ${item.typed || ''}`)}
                     className="inline-block mr-1.5 font-medium text-danger underline decoration-danger/45 underline-offset-4"
                   >
                     {item.word}
@@ -368,7 +370,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
                 return (
                   <span
                     key={idx}
-                    title="놓친 단어"
+                    title={tr('놓친 단어', '漏掉的词')}
                     className="inline-block mr-1.5 text-ink-3 border-b-2 border-dotted border-ink-3"
                   >
                     {item.word}
@@ -376,7 +378,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
                 );
               }
               return (
-                <span key={idx} title="추가된 단어" className="inline-block mr-1.5 text-warn">
+                <span key={idx} title={tr('추가된 단어', '多余的词')} className="inline-block mr-1.5 text-warn">
                   {item.word}
                 </span>
               );
@@ -386,7 +388,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
           {activeSubtitle.text_kr && (
             <div className="space-y-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-3">
-                해석
+                {tr('해석', '译文')}
               </span>
               <p className="text-sm text-ink-2 leading-relaxed">{activeSubtitle.text_kr}</p>
             </div>
@@ -396,7 +398,7 @@ export const DictationPanel: React.FC<DictationPanelProps> = ({
             <div className="pt-3 border-t border-line space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-accent">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>AI 분석</span>
+                <span>{tr('AI 분석', 'AI 解析')}</span>
               </div>
               <div className="text-[13px] text-ink leading-relaxed space-y-1">
                 {aiExplanation.split('\n').map((line, i) => (

@@ -3,7 +3,7 @@ import logging
 import os
 import re
 import sqlite3
-from typing import Optional
+from typing import Literal, Optional
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -69,19 +69,20 @@ def set_cached_word(word: str, data: dict) -> None:
 
 
 def clean_vocab_example(example: str) -> str:
-    """Removes any Korean translations or bracketed Korean notes from English example sentences."""
+    """Removes any Korean or Chinese translations/notes from English example sentences."""
     if not example:
         return ""
-    # Remove (한글...), [한글...]
-    cleaned = re.sub(r"\s*[\(\[][^()\[\]]*[가-힣]+[^()\[\]]*[\)\]]", "", example)
-    # Remove - 한글... or : 한글... at end
-    cleaned = re.sub(r"\s*[-:]\s*[가-힣\s,.~!?]+$", "", cleaned)
+    # Remove (한글/中文...), [한글/中文...]
+    cleaned = re.sub(r"\s*[\(\[（【][^()\[\]（）【】]*[가-힣\u4e00-\u9fff]+[^()\[\]（）【】]*[\)\]）】]", "", example)
+    # Remove - 한글/中文... or : 한글/中文... at end
+    cleaned = re.sub(r"\s*[-:：]\s*[가-힣\u4e00-\u9fff\s,.~!?。，！？]+$", "", cleaned)
     return cleaned.strip()
 
 
 class WordLookupRequest(BaseModel):
     word: str
     context: Optional[str] = ""
+    lang: Literal["ko", "zh"] = "ko"
 
 @router.post("/lookup")
 def lookup_word(req: WordLookupRequest):
@@ -93,7 +94,11 @@ def lookup_word(req: WordLookupRequest):
     # Apply placeholder normalization (e.g. someone/sth -> A, B, V-ing)
     cleaned_word = normalize_vocab_placeholders(cleaned_word)
 
-    cache_key = f"{DICT_CACHE_VERSION}:{cleaned_word}"
+    cache_key = (
+        f"{DICT_CACHE_VERSION}:zh:{cleaned_word}"
+        if req.lang == "zh"
+        else f"{DICT_CACHE_VERSION}:{cleaned_word}"
+    )
     cached = get_cached_word(cache_key)
     if cached:
         cached.pop("synonyms", None)
@@ -108,8 +113,25 @@ def lookup_word(req: WordLookupRequest):
 
     try:
         client = genai.Client(api_key=api_key)
-        
-        prompt = f"""
+
+        if req.lang == "zh":
+            prompt = f"""
+你是专业英语词汇学习词典助手。
+请分析对话语境 "{req.context}" 中的英文单词/短语/表达 "{cleaned_word}"，并仅返回有效的 JSON 对象。
+
+[编写规则]:
+1. "word": 原英文单词或短语。对象占位符请用大写 'A, B, C' 和 'V-ing' 代替 sb/sth/someone/something（例：spring A on B, prevent A from V-ing）
+2. "lemma": 基本词典原型
+3. "phonetic": IPA 音标（长短语或句型写 "-"）
+4. "pos": 只能从 n, v, adj, adv, idiom 中选择（多词性用逗号分隔，例：'n, v'；短语/习语一律写 'idiom'）
+5. "meaning": 符合语境的准确简体中文释义（不要使用斜杠 /，多个释义用逗号加空格分隔，例：'批评, 指责'）
+6. "example": 包含该表达的自然地道英文例句（如有 A, B 请替换为真实词语；不要包含任何中文翻译或括号注释，纯英文）
+7. "related_phrase": 如果该词属于语境中更大的短语/动词词组，返回 {{"phrase": "...", "meaning": "简体中文释义"}}，否则返回 null。
+
+请仅返回有效的 JSON。
+"""
+        else:
+            prompt = f"""
 당신은 Anki Manager의 전문 어휘 학습 자료 제작 강사입니다.
 대화 문맥 "{req.context}" 속 영단어/숙어/표현 "{cleaned_word}"를 분석하여 JSON 객체를 반환하십시오.
 

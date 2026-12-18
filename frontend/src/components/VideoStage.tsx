@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { DictPopoverRequest, SavedVocabItem, SubtitleItem } from '../types';
 import { formatTime } from '../utils/subtitles';
+import { useI18n } from '../i18n';
 import { WordTokens } from './WordTokens';
 
 interface VideoStageProps {
@@ -89,6 +90,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
   onLookupWord,
   controlsHoverRef,
 }) => {
+  const { tr } = useI18n();
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const [draggingProgress, setDraggingProgress] = useState(false);
   const [hoverPreview, setHoverPreview] = useState<{ idx: number; pct: number } | null>(null);
@@ -221,10 +223,13 @@ export const VideoStage: React.FC<VideoStageProps> = ({
             </div>
             <div className="space-y-1">
               <p className="text-sm font-semibold text-ink">
-                에피소드 또는 YouTube 영상을 선택하세요
+                {tr('에피소드 또는 YouTube 영상을 선택하세요', '请选择剧集或 YouTube 视频')}
               </p>
               <p className="text-xs text-ink-3 leading-relaxed">
-                상단에서 로컬 에피소드를 고르거나 YouTube URL을 불러와 바로 섀도잉을 시작할 수 있습니다.
+                {tr(
+                  '상단에서 로컬 에피소드를 고르거나 YouTube URL을 불러와 바로 섀도잉을 시작할 수 있습니다.',
+                  '在顶部选择本地剧集或输入 YouTube 链接，即可开始跟读练习。',
+                )}
               </p>
             </div>
           </div>
@@ -235,13 +240,13 @@ export const VideoStage: React.FC<VideoStageProps> = ({
             <div className="grid h-11 w-11 place-items-center rounded-xl bg-danger/15 border border-danger/30 text-danger">
               <AlertTriangle className="w-5 h-5" />
             </div>
-            <p className="text-base font-semibold text-danger">재생 불가능한 파일 형식 (.avi)</p>
+            <p className="text-base font-semibold text-danger">{tr('재생 불가능한 파일 형식 (.avi)', '不支持播放的文件格式 (.avi)')}</p>
             <p className="text-xs leading-relaxed text-ink-2">
-              HTML5 브라우저는 .avi 재생을 지원하지 않습니다. 프로젝트 폴더 내{' '}
+              {tr('HTML5 브라우저는 .avi 재생을 지원하지 않습니다. 프로젝트 폴더 내 ', 'HTML5 浏览器不支持播放 .avi 文件。请运行项目目录中的 ')}
               <code className="px-1.5 py-0.5 rounded bg-surface-2 text-ink font-mono">
                 convert_avi_to_mp4.py
               </code>
-              를 실행해 MP4로 변환해 주세요.
+              {tr('를 실행해 MP4로 변환해 주세요.', ' 将其转换为 MP4。')}
             </p>
           </div>
         )}
@@ -252,7 +257,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
             <div className="pointer-events-auto flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-[#0a0d14]/75 backdrop-blur-md px-6 py-5 text-center shadow-2xl max-w-sm">
               <button
                 type="button"
-                aria-label="영상 재생 시작"
+                aria-label={tr('영상 재생 시작', '开始播放视频')}
                 onClick={onTogglePlay}
                 className="grid h-12 w-12 place-items-center rounded-full bg-white hover:bg-white/90 text-[#191919] shadow-lg transition-transform hover:scale-105 active:scale-95 cursor-pointer"
               >
@@ -260,12 +265,12 @@ export const VideoStage: React.FC<VideoStageProps> = ({
               </button>
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-[#eef1f6] truncate max-w-[260px]">
-                  {mediaTitle || '재생 준비 완료'}
+                  {mediaTitle || tr('재생 준비 완료', '准备就绪')}
                 </p>
                 <p className="text-[11px] text-[#a7b0c0]">
-                  <span className="font-mono text-white">Space</span> 재생 ·{' '}
-                  <span className="font-mono text-white">← →</span> 문장 이동
-                  {totalSubtitles > 0 && ` · 자막 ${totalSubtitles}줄`}
+                  <span className="font-mono text-white">Space</span> {tr('재생', '播放')} ·{' '}
+                  <span className="font-mono text-white">← →</span> {tr('문장 이동', '切换句子')}
+                  {totalSubtitles > 0 && tr(` · 자막 ${totalSubtitles}줄`, ` · 字幕 ${totalSubtitles} 条`)}
                 </p>
               </div>
             </div>
@@ -327,7 +332,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
           <div
             ref={progressBarRef}
             role="slider"
-            aria-label="대사 진행률"
+            aria-label={tr('대사 진행률', '台词进度')}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percentage}
@@ -418,7 +423,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
             <button
               type="button"
               onClick={onPrev}
-              title="이전 대사 (←)"
+              title={tr('이전 대사 (←)', '上一句 (←)')}
               className="grid h-8 w-8 place-items-center rounded-lg text-ink-2 hover:text-ink hover:bg-surface-2 transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -427,7 +432,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
             <button
               type="button"
               onClick={onTogglePlay}
-              title="재생 / 일시정지 (Space)"
+              title={tr('재생 / 일시정지 (Space)', '播放 / 暂停 (Space)')}
               className="grid h-9 w-9 place-items-center rounded-full bg-accent hover:bg-accent-hover text-accent-ink shadow-xs transition-transform active:scale-95 cursor-pointer"
             >
               {isPlaying ? (
@@ -440,7 +445,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
             <button
               type="button"
               onClick={onNext}
-              title="다음 대사 (→)"
+              title={tr('다음 대사 (→)', '下一句 (→)')}
               className="grid h-8 w-8 place-items-center rounded-lg text-ink-2 hover:text-ink hover:bg-surface-2 transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
@@ -452,7 +457,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
               type="button"
               aria-pressed={abLoopActive}
               onClick={onToggleABLoop}
-              title="현재 대사 구간 반복 토글 (R)"
+              title={tr('현재 대사 구간 반복 토글 (R)', '切换单句循环 (R)')}
               className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                 abLoopActive
                   ? 'bg-accent/15 text-accent'
@@ -460,7 +465,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
               }`}
             >
               <Repeat className="w-3.5 h-3.5" />
-              <span>구간 반복</span>
+              <span>{tr('구간 반복', '单句循环')}</span>
             </button>
           </div>
 
@@ -471,7 +476,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
                 type="button"
                 aria-pressed={showEnOverlay}
                 onClick={onToggleEnOverlay}
-                title="영상 영어 자막 오버레이 토글"
+                title={tr('영상 영어 자막 오버레이 토글', '切换英文字幕叠加')}
                 className={`h-6 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                   showEnOverlay
                     ? 'bg-seg-active text-ink'
@@ -484,7 +489,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
                 type="button"
                 aria-pressed={showKrOverlay}
                 onClick={onToggleKrOverlay}
-                title="영상 한국어 자막 오버레이 토글"
+                title={tr('영상 한국어 자막 오버레이 토글', '切换译文字幕叠加')}
                 className={`h-6 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                   showKrOverlay
                     ? 'bg-seg-active text-ink'
@@ -497,10 +502,10 @@ export const VideoStage: React.FC<VideoStageProps> = ({
 
             {/* Speed Control */}
             <div className="flex items-center gap-1.5 rounded-lg bg-seg-track px-2.5 h-7">
-              <span className="text-[11px] text-ink-3 font-medium">속도</span>
+              <span className="text-[11px] text-ink-3 font-medium">{tr('속도', '倍速')}</span>
               <input
                 type="range"
-                aria-label="재생 속도"
+                aria-label={tr('재생 속도', '播放倍速')}
                 min="0.5"
                 max="2.0"
                 step="0.1"
@@ -511,7 +516,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeSpeed(1.0)}
-                title="클릭하여 1.0x 초기화"
+                title={tr('클릭하여 1.0x 초기화', '点击重置为 1.0x')}
                 className="num font-mono text-[11px] font-semibold text-ink-2 hover:text-accent w-9 text-right cursor-pointer"
               >
                 {playbackSpeed.toFixed(1)}x
@@ -522,7 +527,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
               type="button"
               aria-pressed={theaterMode}
               onClick={onToggleTheater}
-              title={theaterMode ? '기본 화면 / 사이드바 열기 (F)' : '시어터 모드 / 사이드바 접기 (F)'}
+              title={theaterMode ? tr('기본 화면 / 사이드바 열기 (F)', '退出剧场模式 / 展开侧边栏 (F)') : tr('시어터 모드 / 사이드바 접기 (F)', '剧场模式 / 收起侧边栏 (F)')}
               className={`grid h-8 w-8 place-items-center rounded-lg transition-colors cursor-pointer ${
                 theaterMode
                   ? 'bg-accent/15 text-accent'

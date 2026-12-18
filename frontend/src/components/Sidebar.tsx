@@ -1,5 +1,6 @@
 import React from 'react';
 import { Download, Headphones, Mic } from 'lucide-react';
+import { useI18n } from '../i18n';
 import type { SidebarMode } from '../types';
 
 interface SidebarProps {
@@ -19,12 +20,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   pendingCount,
   children,
 }) => {
+  const { tr } = useI18n();
   const tabs: { id: SidebarMode; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'listening', label: '리스닝', icon: <Headphones className="w-4 h-4" /> },
-    { id: 'dictation', label: '말하기', icon: <Mic className="w-4 h-4" /> },
+    { id: 'listening', label: tr('리스닝', '听力'), icon: <Headphones className="w-4 h-4" /> },
+    { id: 'dictation', label: tr('말하기', '跟读'), icon: <Mic className="w-4 h-4" /> },
     {
       id: 'anki',
-      label: '추출',
+      label: tr('추출', '导出'),
       icon: <Download className="w-4 h-4" />,
       badge: pendingCount > 0 ? pendingCount : undefined,
     },
@@ -40,7 +42,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div
         role="separator"
         aria-orientation="vertical"
-        title="사이드바 너비 조절"
+        title={tr('사이드바 너비 조절', '调整侧边栏宽度')}
         onMouseDown={onStartResize}
         className="hidden lg:block absolute left-0 top-0 bottom-0 w-1.5 z-20 cursor-col-resize hover:bg-accent/35 transition-colors"
       />

@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   FolderOpen,
   KeyRound,
+  Languages,
   Link2,
   Loader2,
   LogOut,
@@ -11,6 +12,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+import { useI18n } from '../i18n';
 import {
   fetchLogPath,
   fetchSettings,
@@ -38,6 +40,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onSubscriptionsRefresh,
   onToast,
 }) => {
+  const { locale, setLocale, tr } = useI18n();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [pickingFolder, setPickingFolder] = useState(false);
@@ -207,7 +210,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="환경 설정"
+      aria-label={tr('환경 설정', '偏好设置')}
       className="fixed inset-0 z-[9000] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -218,12 +221,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-line bg-surface-2/60">
           <div className="flex items-center gap-2 text-sm font-semibold text-ink">
             <Settings className="w-4 h-4 text-accent" />
-            <span>환경 설정</span>
+            <span>{tr('환경 설정', '偏好设置')}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="설정 닫기"
+            aria-label={tr('설정 닫기', '关闭设置')}
             className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-ink-3 hover:text-ink hover:bg-surface-2 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -234,14 +237,49 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {loading && (
             <div className="flex items-center gap-2 text-xs text-ink-3">
               <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" />
-              <span>설정을 불러오는 중...</span>
+              <span>{tr('설정을 불러오는 중...', '正在加载设置...')}</span>
             </div>
           )}
+
+          {/* UI & AI Language */}
+          <div className="space-y-1.5">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <Languages className="w-3.5 h-3.5 text-accent" />
+              <span>{tr('인터페이스 및 AI 해설 언어', '界面与 AI 解析语言')}</span>
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setLocale('ko')}
+                className={`h-9 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                  locale === 'ko'
+                    ? 'bg-accent/15 border-accent text-accent'
+                    : 'bg-canvas border-line text-ink-2 hover:text-ink'
+                }`}
+              >
+                한국어 (Korean)
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale('zh')}
+                className={`h-9 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                  locale === 'zh'
+                    ? 'bg-accent/15 border-accent text-accent'
+                    : 'bg-canvas border-line text-ink-2 hover:text-ink'
+                }`}
+              >
+                简体中文 (Chinese)
+              </button>
+            </div>
+            <p className="text-[11px] text-ink-3">
+              {tr('선택한 언어는 이 브라우저에 저장되며 AI 문장 해설과 단어 사전에도 적용됩니다.', '所选语言仅保存在当前浏览器中，并同时应用于 AI 句子解析和词典查询。')}
+            </p>
+          </div>
 
           {/* Video Dir */}
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-ink">
-              로컬 미디어 폴더 경로
+              {tr('로컬 미디어 폴더 경로', '本地媒体文件夹路径')}
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -262,11 +300,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ) : (
                   <FolderOpen className="w-3.5 h-3.5 text-ink-2" />
                 )}
-                <span>폴더 선택</span>
+                <span>{tr('폴더 선택', '选择文件夹')}</span>
               </button>
             </div>
             <p className="text-[11px] text-ink-3">
-              변경 후 저장하면 에피소드 목록을 즉시 다시 불러옵니다.
+              {tr('변경 후 저장하면 에피소드 목록을 즉시 다시 불러옵니다.', '修改并保存后将立即重新加载剧集列表。')}
             </p>
           </div>
 
@@ -280,11 +318,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               type="text"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder="AIza... (변경 시 새 키를 입력)"
+              placeholder={tr('AIza... (변경 시 새 키를 입력)', 'AIza...（如需更改请输入新密钥）')}
               className="w-full h-9 px-3 rounded-lg bg-canvas border border-line text-xs font-mono text-ink focus:border-accent focus:outline-none"
             />
             <p className="text-[11px] text-ink-3">
-              AI 문맥 사전, 뉘앙스 해설 및 YouTube Data API에 사용됩니다. 마스킹(`***`) 상태면 기존 키가 유지됩니다.
+              {tr('AI 문맥 사전, 뉘앙스 해설 및 YouTube Data API에 사용됩니다. 마스킹(`***`) 상태면 기존 키가 유지됩니다.', '用于 AI 语境词典、句子解析和 YouTube Data API。显示掩码 (***) 时将保留现有密钥。')}
             </p>
           </div>
 
@@ -293,15 +331,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                 <Link2 className="w-3.5 h-3.5 text-accent" />
-                <span>YouTube 구독 채널 연동 (Google OAuth)</span>
+                <span>{tr('YouTube 구독 채널 연동 (Google OAuth)', 'YouTube 订阅频道绑定 (Google OAuth)')}</span>
               </div>
               {authStatus?.authenticated ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-good/12 text-good text-[10.5px] font-medium">
                   <CheckCircle2 className="w-3 h-3" />
-                  연동됨
+                  {tr('연동됨', '已绑定')}
                 </span>
               ) : (
-                <span className="text-[10.5px] text-ink-3">미연동</span>
+                <span className="text-[10.5px] text-ink-3">{tr('미연동', '未绑定')}</span>
               )}
             </div>
 
@@ -310,7 +348,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="text-xs text-ink-2">
                   <span className="font-medium text-ink">{authStatus.email}</span>
                   <span className="num text-ink-3 ml-1.5">
-                    · 구독 채널 {authStatus.channels_count}개
+                    {tr(`· 구독 채널 ${authStatus.channels_count}개`, `· 订阅频道 ${authStatus.channels_count} 个`)}
                   </span>
                 </div>
                 <button
@@ -320,7 +358,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-surface hover:bg-danger/10 hover:text-danger border border-line text-[11px] font-medium text-ink-2 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3 h-3" />
-                  <span>연동 해제</span>
+                  <span>{tr('연동 해제', '解除绑定')}</span>
                 </button>
               </div>
             ) : (
@@ -332,7 +370,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     disabled={authActionBusy}
                     className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
-                    <span>Google 계정으로 로그인</span>
+                    <span>{tr('Google 계정으로 로그인', '使用 Google 账号登录')}</span>
                   </button>
                   <button
                     type="button"
@@ -340,10 +378,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     className="h-8 px-2.5 rounded-lg bg-surface-2 hover:bg-line border border-line text-[11px] font-medium text-ink-2 transition-colors cursor-pointer"
                   >
                     {showOAuthCreds
-                      ? '자격 증명 접기'
+                      ? tr('자격 증명 접기', '收起凭证')
                       : authStatus?.has_client_id
-                        ? 'OAuth Client 변경'
-                        : 'OAuth Client 등록'}
+                        ? tr('OAuth Client 변경', '修改 OAuth Client')
+                        : tr('OAuth Client 등록', '配置 OAuth Client')}
                   </button>
                 </div>
 
@@ -382,7 +420,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="space-y-1">
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-3">
                 <Terminal className="w-3 h-3" />
-                <span>백엔드 로그 경로</span>
+                <span>{tr('백엔드 로그 경로', '后端日志路径')}</span>
               </div>
               <div className="px-3 py-2 rounded-lg bg-canvas border border-line font-mono text-[11px] text-ink-2 break-all select-all">
                 {logPath}
@@ -397,7 +435,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClick={onClose}
               className="h-9 px-3.5 rounded-lg bg-surface-2 hover:bg-line border border-line text-xs font-medium text-ink-2 transition-colors cursor-pointer"
             >
-              취소
+              {tr('취소', '取消')}
             </button>
             <button
               type="submit"
@@ -409,7 +447,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               ) : (
                 <Save className="w-3.5 h-3.5" />
               )}
-              <span>설정 저장</span>
+              <span>{tr('설정 저장', '保存设置')}</span>
             </button>
           </div>
         </form>

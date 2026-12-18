@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Loader2, Play, RefreshCw, Search } from 'lucide-react';
+import { useI18n } from '../i18n';
 import type { Episode, SourceMode, YouTubeHistoryItem } from '../types';
 
 interface LibrarySidebarProps {
@@ -41,6 +42,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
   youtubeLoading,
   youtubeHistory,
 }) => {
+  const { tr } = useI18n();
   const [query, setQuery] = useState('');
 
   const filteredEpisodes = useMemo(() => {
@@ -66,7 +68,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
         className="hidden lg:block absolute left-1/2 top-1/2 h-10 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-line-strong transition-opacity duration-200 group-hover:opacity-0 group-focus-within:opacity-0"
       />
       <aside
-        aria-label="미디어 라이브러리"
+        aria-label={tr('미디어 라이브러리', '媒体库')}
         data-testid="library-sidebar"
         className="flex flex-col bg-rail border-b border-line max-h-60 min-h-0 select-none lg:absolute lg:inset-y-0 lg:left-0 lg:w-72 lg:max-h-none lg:border-b-0 lg:border-r lg:shadow-xl lg:-translate-x-full lg:opacity-0 lg:pointer-events-none lg:group-hover:translate-x-0 lg:group-hover:opacity-100 lg:group-hover:pointer-events-auto lg:group-focus-within:translate-x-0 lg:group-focus-within:opacity-100 lg:group-focus-within:pointer-events-auto lg:transition-[translate,opacity] lg:duration-200 lg:ease-out lg:delay-200 lg:group-hover:delay-0 lg:group-focus-within:delay-0 motion-reduce:transition-none"
       >
@@ -74,12 +76,12 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
           <>
             <div className="p-3 border-b border-line space-y-2 shrink-0">
               <div className="flex items-center justify-between px-1 text-xs font-medium text-ink-2">
-                <span className="num">에피소드 목록 ({episodes.length})</span>
+                <span className="num">{tr(`에피소드 목록 (${episodes.length})`, `剧集列表 (${episodes.length})`)}</span>
                 <button
                   type="button"
                   onClick={onRefreshEpisodes}
-                  aria-label="에피소드 목록 새로고침"
-                  title="로컬 폴더 다시 스캔"
+                  aria-label={tr('에피소드 목록 새로고침', '刷新剧集列表')}
+                  title={tr('로컬 폴더 다시 스캔', '重新扫描本地文件夹')}
                   className="grid h-6 w-6 place-items-center rounded-md text-ink-3 hover:text-ink hover:bg-surface-3 transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -91,7 +93,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="에피소드 검색..."
+                  placeholder={tr('에피소드 검색...', '搜索剧集...')}
                   className="w-full pl-8 pr-3 py-1.5 bg-card border border-control-line rounded-md text-xs text-ink placeholder:text-ink-3 outline-none focus:border-ink-3 transition-colors"
                 />
               </div>
@@ -100,12 +102,12 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
             <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1">
               {episodes.length === 0 ? (
                 <div className="text-center py-10 px-4 text-xs text-ink-3 leading-relaxed">
-                  등록된 에피소드가 없습니다.
+                  {tr('등록된 에피소드가 없습니다.', '暂无剧集。')}
                   <br />
-                  설정에서 로컬 영상 폴더를 지정해 주세요.
+                  {tr('설정에서 로컬 영상 폴더를 지정해 주세요.', '请在设置中指定本地视频文件夹。')}
                 </div>
               ) : filteredEpisodes.length === 0 ? (
-                <div className="text-center py-10 px-4 text-xs text-ink-3">일치하는 에피소드가 없습니다.</div>
+                <div className="text-center py-10 px-4 text-xs text-ink-3">{tr('일치하는 에피소드가 없습니다.', '没有匹配的剧集。')}</div>
               ) : (
                 filteredEpisodes.map((ep) => {
                   const selected = ep.ep_key === selectedEpKey;
@@ -127,12 +129,12 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
                         {done && (
                           <span className="inline-flex items-center gap-0.5 px-1.5 rounded bg-good/15 text-good text-[10px] font-semibold">
                             <Check className="w-2.5 h-2.5" />
-                            완료
+                            {tr('완료', '完成')}
                           </span>
                         )}
                         {extCount > 0 && (
                           <span className="num px-1.5 rounded bg-warn/15 text-warn text-[10px] font-semibold">
-                            추출 {extCount}
+                            {tr(`추출 ${extCount}`, `已导出 ${extCount}`)}
                           </span>
                         )}
                       </span>
@@ -148,7 +150,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
         ) : (
           <>
             <div className="p-3 border-b border-line space-y-2 shrink-0">
-              <div className="px-1 text-xs font-medium text-ink-2">YouTube 링크</div>
+              <div className="px-1 text-xs font-medium text-ink-2">{tr('YouTube 링크', 'YouTube 链接')}</div>
               <input
                 type="text"
                 value={youtubeUrl}
@@ -159,7 +161,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
                     onLoadYoutube(youtubeUrl.trim());
                   }
                 }}
-                placeholder="URL 또는 Video ID를 붙여넣으세요..."
+                placeholder={tr('URL 또는 Video ID를 붙여넣으세요...', '粘贴 URL 或视频 ID...')}
                 className="w-full px-3 py-1.5 bg-card border border-control-line rounded-md text-xs text-ink placeholder:text-ink-3 outline-none focus:border-ink-3 transition-colors"
               />
               <button
@@ -173,17 +175,17 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
                 ) : (
                   <Play className="w-3.5 h-3.5 fill-current" />
                 )}
-                <span>{youtubeLoading ? '불러오는 중' : '불러오기'}</span>
+                <span>{youtubeLoading ? tr('불러오는 중', '加载中') : tr('불러오기', '加载')}</span>
               </button>
             </div>
 
             <div className="px-4 pt-3 pb-1 text-xs font-medium text-ink-3 num shrink-0">
-              최근 영상 ({youtubeHistory.length})
+              {tr(`최근 영상 (${youtubeHistory.length})`, `最近观看 (${youtubeHistory.length})`)}
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1">
               {youtubeHistory.length === 0 ? (
                 <div className="text-center py-10 px-4 text-xs text-ink-3">
-                  최근 시청한 YouTube 영상이 없습니다.
+                  {tr('최근 시청한 YouTube 영상이 없습니다.', '暂无最近观看的 YouTube 视频。')}
                 </div>
               ) : (
                 youtubeHistory.map((item) => {

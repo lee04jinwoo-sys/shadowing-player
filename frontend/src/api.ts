@@ -120,23 +120,28 @@ export async function addSentencesBulkToAnki(
 
 export async function getAIExplanation(
   sentence: string,
+  lang: 'ko' | 'zh' = 'ko',
 ): Promise<{ success: boolean; explanation?: string; error?: string }> {
   const res = await fetch('/api/ai/explain', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sentence }),
+    body: JSON.stringify({ sentence, lang }),
   });
-  if (!res.ok) throw new Error('AI 응답 실패');
+  if (!res.ok) throw new Error(lang === 'zh' ? 'AI 响应失败' : 'AI 응답 실패');
   return (await res.json()) as { success: boolean; explanation?: string; error?: string };
 }
 
-export async function lookupWord(word: string, context = ''): Promise<DictLookupResult> {
+export async function lookupWord(
+  word: string,
+  context = '',
+  lang: 'ko' | 'zh' = 'ko',
+): Promise<DictLookupResult> {
   const res = await fetch('/api/dict/lookup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ word, context }),
+    body: JSON.stringify({ word, context, lang }),
   });
-  if (!res.ok) throw new Error('단어 조회 실패');
+  if (!res.ok) throw new Error(lang === 'zh' ? '词典查询失败' : '단어 조회 실패');
   return (await res.json()) as DictLookupResult;
 }
 

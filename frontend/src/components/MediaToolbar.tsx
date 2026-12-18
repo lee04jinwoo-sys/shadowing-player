@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Globe, Loader2 } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 interface MediaToolbarProps {
   title?: string;
@@ -18,6 +19,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
   onSearchOnlineSubtitles,
   onToggleComplete,
 }) => {
+  const { tr } = useI18n();
   const [searchState, setSearchState] = useState<'idle' | 'loading' | 'done' | 'fail'>('idle');
   const timerRef = useRef<number | null>(null);
 
@@ -49,7 +51,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
         title={title}
         className="text-[15px] font-semibold text-ink truncate min-w-0 flex-1"
       >
-        {title || '영상을 선택하세요'}
+        {title || tr('영상을 선택하세요', '请选择视频')}
       </h2>
 
       {epKey && (
@@ -58,7 +60,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
             type="button"
             onClick={handleSearch}
             disabled={searchState === 'loading'}
-            title="온라인에서 자막을 자동으로 검색하여 다운로드합니다"
+            title={tr('온라인에서 자막을 자동으로 검색하여 다운로드합니다', '自动在线搜索并下载字幕')}
             className={`${pillBase} ${
               searchState === 'done'
                 ? 'border-good/40 bg-good/10 text-good'
@@ -74,19 +76,19 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
             )}
             <span>
               {searchState === 'loading'
-                ? '검색 중...'
+                ? tr('검색 중...', '搜索中...')
                 : searchState === 'done'
-                  ? '자막 완료'
+                  ? tr('자막 완료', '字幕完成')
                   : searchState === 'fail'
-                    ? '검색 실패'
-                    : '온라인 자막 검색'}
+                    ? tr('검색 실패', '搜索失败')
+                    : tr('온라인 자막 검색', '在线搜索字幕')}
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => onToggleComplete(epKey)}
-            title="이 에피소드 학습 완료 상태를 전환합니다"
+            title={tr('이 에피소드 학습 완료 상태를 전환합니다', '切换本集学习完成状态')}
             className={`${pillBase} ${
               completed
                 ? 'border-good/40 bg-good/10 text-good'
@@ -94,7 +96,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>{completed ? '완료됨' : '완료 표시'}</span>
+            <span>{completed ? tr('완료됨', '已完成') : tr('완료 표시', '标记完成')}</span>
           </button>
         </div>
       )}

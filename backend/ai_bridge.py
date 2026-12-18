@@ -46,12 +46,25 @@ def _get_genai_client():
     return client
 
 
-def get_ai_explanation(sentence: str) -> dict:
+def get_ai_explanation(sentence: str, lang: str = "ko") -> dict:
     genai_client = _get_genai_client()
     if not genai_client:
-        return {"success": False, "error": "Gemini API 키가 설정되지 않았습니다."}
-    
-    prompt = f"""다음 영어 문장의 뜻과 핵심 표현, 뉘앙스를 한국어로 설명해줘:
+        msg = "未配置 Gemini API 密钥。" if lang == "zh" else "Gemini API 키가 설정되지 않았습니다."
+        return {"success": False, "error": msg}
+
+    if lang == "zh":
+        prompt = f"""请用自然、清晰的简体中文解释下面这句英语的意思、核心表达和语感：
+"{sentence}"
+
+[回答规则]
+- 篇幅适中，清晰易读（约 4~5 句话）。
+- 1. 意思：自然的简体中文翻译
+- 2. 核心表达：句中值得学习的实用单词或短语的含义及 1 个英文例句
+- 3. 语感/提示：该表达在实际口语中的使用场景或母语者习惯
+- 请使用简洁的 Markdown 格式。
+"""
+    else:
+        prompt = f"""다음 영어 문장의 뜻과 핵심 표현, 뉘앙스를 한국어로 설명해줘:
 "{sentence}"
 
 [답변 규칙]

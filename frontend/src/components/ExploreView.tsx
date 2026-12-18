@@ -13,6 +13,7 @@ import {
   fetchUserSubscriptions,
   searchYouTube,
 } from '../api';
+import { useI18n } from '../i18n';
 import type {
   ToastTone,
   YouTubeChannel,
@@ -28,15 +29,15 @@ interface ExploreViewProps {
   onToast: (msg: string, tone?: ToastTone) => void;
 }
 
-const CURATION_TAGS: { label: string; query: string }[] = [
-  { label: 'TED-Ed 지식', query: 'TED-Ed english' },
-  { label: '미드 모던패밀리', query: 'Modern Family english clip' },
-  { label: '미드 프렌즈', query: 'Friends english clip' },
-  { label: '코난 쇼', query: 'Conan OBrien english talk show' },
-  { label: '일상 회화', query: 'Daily english conversation speaking' },
-  { label: 'BBC 6분 영어', query: 'BBC 6 Minute English' },
-  { label: '영화 명장면', query: 'Movie english clip shadowing' },
-  { label: '명연설', query: 'Steve Jobs speech english' },
+const CURATION_TAGS: { labelKo: string; labelZh: string; query: string }[] = [
+  { labelKo: 'TED-Ed 지식', labelZh: 'TED-Ed 科普', query: 'TED-Ed english' },
+  { labelKo: '미드 모던패밀리', labelZh: '摩登家庭', query: 'Modern Family english clip' },
+  { labelKo: '미드 프렌즈', labelZh: '老友记', query: 'Friends english clip' },
+  { labelKo: '코난 쇼', labelZh: '柯南脱口秀', query: 'Conan OBrien english talk show' },
+  { labelKo: '일상 회화', labelZh: '日常口语', query: 'Daily english conversation speaking' },
+  { labelKo: 'BBC 6분 영어', labelZh: 'BBC 6分钟英语', query: 'BBC 6 Minute English' },
+  { labelKo: '영화 명장면', labelZh: '电影经典片段', query: 'Movie english clip shadowing' },
+  { labelKo: '명연설', labelZh: '经典演讲', query: 'Steve Jobs speech english' },
 ];
 
 export const ExploreView: React.FC<ExploreViewProps> = ({
@@ -47,10 +48,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   subscriptionsVersion,
   onToast,
 }) => {
+  const { tr } = useI18n();
   const [searchInput, setSearchInput] = useState('');
   const [activeTag, setActiveTag] = useState<string>(CURATION_TAGS[0].query);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
-  const [resultLabel, setResultLabel] = useState<string>('TED-Ed 지식 추천');
+  const [resultLabel, setResultLabel] = useState<string>(() => tr('TED-Ed 지식 추천', 'TED-Ed 科普推荐'));
 
   const [videos, setVideos] = useState<YouTubeVideoCard[]>([]);
   const [loadingVideos, setLoadingVideos] = useState(false);
@@ -75,20 +77,20 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       setActiveChannelId(null);
       setLoadingVideos(true);
       setVideoError(null);
-      setResultLabel(label || `'${q}' 검색 결과`);
+      setResultLabel(label || tr(`'${q}' 검색 결과`, `'${q}' 搜索结果`));
 
       try {
         const list = await searchYouTube(q, 16);
         setVideos(list);
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'YouTube 검색에 실패했습니다.';
+        const msg = err instanceof Error ? err.message : tr('YouTube 검색에 실패했습니다.', 'YouTube 搜索失败。');
         setVideoError(msg);
         onToast(msg, 'error');
       } finally {
         setLoadingVideos(false);
       }
     },
-    [onSelectVideo, onToast],
+    [onSelectVideo, onToast, tr],
   );
 
   const loadSubscriptions = useCallback(async () => {
@@ -122,16 +124,16 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
     if (!hasInitialLoadedRef.current) {
       hasInitialLoadedRef.current = true;
-      void runSearch(CURATION_TAGS[0].query, `${CURATION_TAGS[0].label} 추천`);
+      void runSearch(CURATION_TAGS[0].query, tr(`${CURATION_TAGS[0].labelKo} 추천`, `${CURATION_TAGS[0].labelZh}推荐`));
     }
-  }, [pendingSearchQuery, onConsumePendingQuery, runSearch]);
+  }, [pendingSearchQuery, onConsumePendingQuery, runSearch, tr]);
 
   const handleSelectChannel = async (channel: YouTubeChannel) => {
     setActiveTag('');
     setActiveChannelId(channel.channel_id);
     setLoadingVideos(true);
     setVideoError(null);
-    setResultLabel(`${channel.title} 채널 최신 영상`);
+    setResultLabel(tr(`${channel.title} 채널 최신 영상`, `${channel.title} 频道最新视频`));
 
     try {
       const list = await fetchChannelVideos(channel.channel_id, channel.title, 16);
@@ -164,14 +166,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 <Compass className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-ink">YouTube 쉐도잉 탐색</h2>
+                <h2 className="text-sm font-semibold text-ink">{tr('YouTube 쉐도잉 탐색', 'YouTube 跟读探索')}</h2>
                 <p className="text-xs text-ink-3 mt-0.5">
-                  영어 자막이 포함된 영상을 검색하거나 URL을 붙여넣어 바로 학습을 시작하세요.
+                  {tr('영어 자막이 포함된 영상을 검색하거나 URL을 붙여넣어 바로 학습을 시작하세요.', '搜索带英文字幕的视频，或直接粘贴链接开始跟读。')}
                 </p>
               </div>
             </div>
             <span className="num text-[11px] font-mono text-ink-3">
-              {loadingVideos ? '불러오는 중...' : `${videos.length}개 영상`}
+              {loadingVideos ? tr('불러오는 중...', '加载中...') : tr(`${videos.length}개 영상`, `${videos.length} 个视频`)}
             </span>
           </div>
 
@@ -182,7 +184,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="유튜브 영상 검색 (예: TED-Ed, Modern Family) 또는 URL 붙여넣기..."
+                placeholder={tr('유튜브 영상 검색 (예: TED-Ed, Modern Family) 또는 URL 붙여넣기...', '搜索 YouTube 视频（如 TED-Ed、Modern Family）或粘贴链接...')}
                 className="w-full h-10 pl-9 pr-3 rounded-xl bg-canvas border border-line text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
               />
             </div>
@@ -191,7 +193,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               disabled={loadingVideos}
               className="h-10 px-4 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink text-xs font-semibold transition-colors cursor-pointer shrink-0 disabled:opacity-60"
             >
-              검색
+              {tr('검색', '搜索')}
             </button>
           </form>
 
@@ -199,6 +201,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             {CURATION_TAGS.map((tag) => {
               const selected = activeTag === tag.query && !activeChannelId;
+              const tagLabel = tr(tag.labelKo, tag.labelZh);
               return (
                 <button
                   key={tag.query}
@@ -206,7 +209,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   onClick={() => {
                     setActiveTag(tag.query);
                     setSearchInput(tag.query);
-                    void runSearch(tag.query, `${tag.label} 추천`);
+                    void runSearch(tag.query, tr(`${tag.labelKo} 추천`, `${tag.labelZh}推荐`));
                   }}
                   className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
                     selected
@@ -214,7 +217,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       : 'bg-canvas text-ink-2 border-line hover:text-ink hover:border-line-strong'
                   }`}
                 >
-                  {tag.label}
+                  {tagLabel}
                 </button>
               );
             })}
@@ -226,15 +229,15 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-2">
               <Tv className="w-3.5 h-3.5 text-accent" />
-              <span>{subsAuthenticated ? '내 YouTube 구독 채널' : '추천 영어 채널'}</span>
+              <span>{subsAuthenticated ? tr('내 YouTube 구독 채널', '我的 YouTube 订阅频道') : tr('추천 영어 채널', '推荐英语频道')}</span>
               {subsAuthenticated ? (
                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-good/12 text-good text-[10px] font-medium">
                   <UserCheck className="w-3 h-3" />
-                  연동됨 ({channels.length})
+                  {tr(`연동됨 (${channels.length})`, `已绑定 (${channels.length})`)}
                 </span>
               ) : (
                 <span className="px-1.5 py-0.5 rounded-md bg-surface-2 border border-line text-ink-3 text-[10px] font-medium">
-                  기본 추천 ({channels.length})
+                  {tr(`기본 추천 (${channels.length})`, `默认推荐 (${channels.length})`)}
                 </span>
               )}
             </div>
@@ -247,7 +250,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-surface-2 hover:bg-line text-ink text-[11px] font-medium border border-line transition-colors cursor-pointer"
                 >
                   <Link2 className="w-3 h-3 text-accent" />
-                  <span>Google 계정 연동하기</span>
+                  <span>{tr('Google 계정 연동하기', '绑定 Google 账号')}</span>
                 </button>
               )}
               <button
@@ -257,13 +260,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 className="inline-flex items-center gap-1 text-[11px] text-ink-3 hover:text-ink transition-colors cursor-pointer"
               >
                 <RefreshCw className={`w-3 h-3 ${loadingSubs ? 'animate-spin' : ''}`} />
-                <span>새로고침</span>
+                <span>{tr('새로고침', '刷新')}</span>
               </button>
             </div>
           </div>
 
           {channels.length === 0 ? (
-            <p className="text-xs text-ink-3 py-1">표시할 채널이 없습니다.</p>
+            <p className="text-xs text-ink-3 py-1">{tr('표시할 채널이 없습니다.', '暂无可显示的频道。')}</p>
           ) : (
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
               {channels.map((ch) => {
@@ -332,12 +335,12 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 onClick={onOpenSettings}
                 className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-surface border border-line text-xs font-medium text-ink hover:bg-surface-2 transition-colors cursor-pointer"
               >
-                <span>설정 열기 (API 키 확인)</span>
+                <span>{tr('설정 열기 (API 키 확인)', '打开设置（检查 API 密钥）')}</span>
               </button>
             </div>
           ) : videos.length === 0 ? (
             <div className="rounded-2xl bg-surface border border-line px-4 py-16 text-center text-xs text-ink-3">
-              검색 결과가 없습니다. 다른 키워드나 큐레이션 태그를 선택해 보세요.
+              {tr('검색 결과가 없습니다. 다른 키워드나 큐레이션 태그를 선택해 보세요.', '未找到相关视频，请尝试其他关键词或推荐标签。')}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-6">
@@ -360,7 +363,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors flex items-center justify-center">
                       <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent text-accent-ink text-xs font-semibold shadow-lg">
                         <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>학습 시작</span>
+                        <span>{tr('학습 시작', '开始学习')}</span>
                       </span>
                     </div>
                     {card.duration_str && (

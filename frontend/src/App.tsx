@@ -24,6 +24,7 @@ import { useEpisodeCollections } from './hooks/useEpisodeCollections';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMediaPlayer } from './hooks/useMediaPlayer';
 import { useToast } from './hooks/useToast';
+import { I18nProvider, useI18n } from './i18n';
 import type {
   AnkiStatus,
   DictPopoverRequest,
@@ -47,7 +48,8 @@ import {
   saveThemePref,
 } from './utils/storage';
 
-export default function App() {
+function AppInner() {
+  const { tr } = useI18n();
   const { toasts, showToast } = useToast();
   const collections = useEpisodeCollections();
 
@@ -172,7 +174,7 @@ export default function App() {
       clearDictationLine();
       setSubErrorMsg(null);
       setSubErrorHintQuery(null);
-      setSubLoadingMsg('자막을 불러오는 중...');
+      setSubLoadingMsg(tr('자막을 불러오는 중...', '正在加载字幕...'));
       collections.loadEpisodeCollections(epKey);
 
       const isAvi = ep?.format?.toLowerCase() === 'avi' || epKey.toLowerCase().endsWith('.avi');
@@ -185,14 +187,17 @@ export default function App() {
         setSubtitles(subs);
         if (subs.length === 0) {
           setSubErrorMsg(
-            '자막 파일이 없거나 자막이 비어 있습니다. 상단 "온라인 자막 검색"을 눌러 검색할 수 있습니다.',
+            tr(
+              '자막 파일이 없거나 자막이 비어 있습니다. 상단 "온라인 자막 검색"을 눌러 검색할 수 있습니다.',
+              '未找到字幕文件或字幕为空。可点击顶部“在线搜索字幕”获取。',
+            ),
           );
         } else {
           player.syncResumeIndex(subs, resumeMs);
         }
       } catch {
         if (seq !== mediaLoadSeqRef.current) return;
-        setSubErrorMsg('자막을 불러오지 못했습니다.');
+        setSubErrorMsg(tr('자막을 불러오지 못했습니다.', '字幕加载失败。'));
       } finally {
         if (seq === mediaLoadSeqRef.current) {
           setSubLoadingMsg(null);
@@ -206,7 +211,7 @@ export default function App() {
     async (rawUrl: string, resumeMs?: number) => {
       const trimmed = rawUrl.trim();
       if (!trimmed) {
-        showToast('YouTube 링크 또는 영상 ID를 입력하세요.', 'warn');
+        showToast(tr('YouTube 링크 또는 영상 ID를 입력하세요.', '请输入 YouTube 链接或视频 ID。'), 'warn');
         return;
       }
 
@@ -214,7 +219,7 @@ export default function App() {
       setYoutubeLoading(true);
       setSubErrorMsg(null);
       setSubErrorHintQuery(null);
-      setSubLoadingMsg('YouTube 영상 정보와 영어 자막을 가져오는 중...');
+      setSubLoadingMsg(tr('YouTube 영상 정보와 영어 자막을 가져오는 중...', '正在获取 YouTube 视频信息和英文字幕...'));
 
       try {
         const info = await fetchYouTubeInfo(trimmed);
@@ -243,7 +248,10 @@ export default function App() {
         setSubtitles(subs);
         if (subs.length === 0) {
           setSubErrorMsg(
-            '이 영상에서 영어 자막(CC)을 찾지 못했습니다. 영어 자막이 포함된 다른 영상을 탐색해 보세요.',
+            tr(
+              '이 영상에서 영어 자막(CC)을 찾지 못했습니다. 영어 자막이 포함된 다른 영상을 탐색해 보세요.',
+              '未在该视频中找到英文字幕 (CC)，请尝试其他带英文字幕的视频。',
+            ),
           );
           setSubErrorHintQuery(title);
         } else {
@@ -254,7 +262,7 @@ export default function App() {
       } catch (err: unknown) {
         if (seq !== mediaLoadSeqRef.current) return;
         const msg =
-          err instanceof Error ? err.message : 'YouTube 영상을 불러오는 데 실패했습니다.';
+          err instanceof Error ? err.message : tr('YouTube 영상을 불러오는 데 실패했습니다.', '加载 YouTube 视频失败。');
         setSubErrorMsg(msg);
         setSubErrorHintQuery(trimmed.startsWith('http') ? 'TED-Ed english' : trimmed);
         showToast(msg, 'error');
@@ -457,13 +465,13 @@ export default function App() {
           const subs = await fetchSubtitles(epKey);
           setSubtitles(subs);
           setSubErrorMsg(null);
-          showToast('온라인 자막을 성공적으로 불러왔습니다.', 'success');
+          showToast(tr('온라인 자막을 성공적으로 불러왔습니다.', '已成功加载在线字幕。'), 'success');
           return true;
         }
-        showToast(res.error || '일치하는 자막을 찾지 못했습니다.', 'warn');
+        showToast(res.error || tr('일치하는 자막을 찾지 못했습니다.', '未找到匹配的字幕。'), 'warn');
         return false;
       } catch {
-        showToast('온라인 자막 검색 중 오류가 발생했습니다.', 'error');
+        showToast(tr('온라인 자막 검색 중 오류가 발생했습니다.', '在线搜索字幕时发生错误。'), 'error');
         return false;
       }
     },
@@ -482,7 +490,7 @@ export default function App() {
 
   const activeTitle =
     sourceMode === 'explore'
-      ? 'YouTube 탐색'
+      ? tr('YouTube 탐색', 'YouTube 探索')
       : activeSourceType === 'youtube'
         ? youtubeTitle || activeMediaKey || undefined
         : selectedEpisodeObj?.video_filename || selectedEpKey || undefined;
@@ -565,7 +573,7 @@ export default function App() {
               onSelectEpisode={(key) => void selectLocalEpisode(key)}
               onRefreshEpisodes={() => {
                 void reloadEpisodes(true).then(() =>
-                  showToast('로컬 미디어 목록을 새로고침했습니다.', 'info'),
+                  showToast(tr('로컬 미디어 목록을 새로고침했습니다.', '已刷新本地媒体列表。'), 'info'),
                 );
               }}
               youtubeUrl={youtubeUrl}
@@ -601,7 +609,9 @@ export default function App() {
                   onToggleComplete={(key) => {
                     const done = collections.handleToggleEpisodeComplete(key);
                     showToast(
-                      done ? '에피소드를 학습 완료로 표시했습니다.' : '학습 완료 표시를 해제했습니다.',
+                      done
+                        ? tr('에피소드를 학습 완료로 표시했습니다.', '已标记该剧集为学习完成。')
+                        : tr('학습 완료 표시를 해제했습니다.', '已取消学习完成标记。'),
                       'info',
                     );
                   }}
@@ -752,5 +762,13 @@ export default function App() {
 
       <ToastContainer toasts={toasts} />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <I18nProvider>
+      <AppInner />
+    </I18nProvider>
   );
 }

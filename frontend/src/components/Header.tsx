@@ -4,6 +4,7 @@ import {
   Film,
   FolderOpen,
   Keyboard,
+  Languages,
   Monitor,
   Moon,
   PlayCircle,
@@ -11,13 +12,8 @@ import {
   Settings,
   Sun,
 } from 'lucide-react';
+import { useI18n } from '../i18n';
 import type { AnkiStatus, SourceMode, ThemeMode, ThemePref } from '../types';
-
-const THEME_TITLES: Record<ThemePref, string> = {
-  system: '테마: 시스템 설정 따름 (클릭하면 라이트)',
-  light: '테마: 라이트 (클릭하면 다크)',
-  dark: '테마: 다크 (클릭하면 시스템 설정)',
-};
 
 interface HeaderProps {
   sourceMode: SourceMode;
@@ -33,25 +29,6 @@ interface HeaderProps {
   onCycleTheme: () => void;
 }
 
-const ANKI_STATUS_INFO: Record<string, { label: string; title: string }> = {
-  ok: {
-    label: 'Anki 연결됨',
-    title: '오라클 서버의 Anki Manager에 연결되어 있습니다',
-  },
-  gateway_unreachable: {
-    label: '터널 끊김',
-    title: '오라클 서버로 가는 SSH 터널(localhost:8011)에 연결할 수 없습니다. infra/anki_tunnel을 확인하세요',
-  },
-  anki_down: {
-    label: '서버 Anki 꺼짐',
-    title: 'Anki Manager는 응답하지만 서버의 Anki(AnkiConnect)가 응답하지 않습니다',
-  },
-  player_down: {
-    label: 'Anki 확인 실패',
-    title: 'Shadowing Player 서버에 연결할 수 없습니다',
-  },
-};
-
 export const Header: React.FC<HeaderProps> = ({
   sourceMode,
   onChangeSource,
@@ -64,7 +41,34 @@ export const Header: React.FC<HeaderProps> = ({
   themePref,
   onCycleTheme,
 }) => {
-  const statusInfo = ANKI_STATUS_INFO[ankiStatus.reason] ?? ANKI_STATUS_INFO.gateway_unreachable;
+  const { isZh, toggleLocale, tr } = useI18n();
+
+  const themeTitles: Record<ThemePref, string> = {
+    system: tr('테마: 시스템 설정 따름 (클릭하면 라이트)', '主题：跟随系统（点击切换浅色）'),
+    light: tr('테마: 라이트 (클릭하면 다크)', '主题：浅色（点击切换深色）'),
+    dark: tr('테마: 다크 (클릭하면 시스템 설정)', '主题：深色（点击切换跟随系统）'),
+  };
+
+  const ankiStatusInfo: Record<string, { label: string; title: string }> = {
+    ok: {
+      label: tr('Anki 연결됨', 'Anki 已连接'),
+      title: tr('오라클 서버의 Anki Manager에 연결되어 있습니다', '已连接到服务器上的 Anki Manager'),
+    },
+    gateway_unreachable: {
+      label: tr('터널 끊김', '连接断开'),
+      title: tr('오라클 서버로 가는 SSH 터널(localhost:8011)에 연결할 수 없습니다. infra/anki_tunnel을 확인하세요', '无法连接到 Anki Manager，请检查服务器状态'),
+    },
+    anki_down: {
+      label: tr('서버 Anki 꺼짐', '服务器 Anki 未启动'),
+      title: tr('Anki Manager는 응답하지만 서버의 Anki(AnkiConnect)가 응답하지 않습니다', 'Anki Manager 正常，但服务器上的 Anki (AnkiConnect) 无响应'),
+    },
+    player_down: {
+      label: tr('Anki 확인 실패', 'Anki 检测失败'),
+      title: tr('Shadowing Player 서버에 연결할 수 없습니다', '无法连接到 Shadowing Player 服务器'),
+    },
+  };
+
+  const statusInfo = ankiStatusInfo[ankiStatus.reason] ?? ankiStatusInfo.gateway_unreachable;
 
   const dotClass = ankiStatus.connected
     ? 'bg-anki-dot'
@@ -73,9 +77,9 @@ export const Header: React.FC<HeaderProps> = ({
       : 'bg-danger';
 
   const sourceTabs: { id: SourceMode; label: string; icon: React.ReactNode; title: string }[] = [
-    { id: 'local', label: '로컬', icon: <FolderOpen className="w-3.5 h-3.5" />, title: '로컬 영상' },
-    { id: 'youtube', label: 'YouTube', icon: <PlayCircle className="w-3.5 h-3.5" />, title: '유튜브 섀도잉 플레이어' },
-    { id: 'explore', label: '탐색', icon: <Compass className="w-3.5 h-3.5" />, title: '유튜브 영상 탐색 및 추천' },
+    { id: 'local', label: tr('로컬', '本地'), icon: <FolderOpen className="w-3.5 h-3.5" />, title: tr('로컬 영상', '本地视频') },
+    { id: 'youtube', label: 'YouTube', icon: <PlayCircle className="w-3.5 h-3.5" />, title: tr('유튜브 섀도잉 플레이어', 'YouTube 跟读播放器') },
+    { id: 'explore', label: tr('탐색', '探索'), icon: <Compass className="w-3.5 h-3.5" />, title: tr('유튜브 영상 탐색 및 추천', 'YouTube 视频搜索与推荐') },
   ];
 
   const pill =
@@ -97,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <nav
-            aria-label="영상 소스 전환"
+            aria-label={tr('영상 소스 전환', '切换视频来源')}
             className="inline-flex items-center rounded-full bg-seg-track p-1 shrink-0"
           >
             {sourceTabs.map((tab) => {
@@ -130,34 +134,45 @@ export const Header: React.FC<HeaderProps> = ({
             ) : (
               <span className={`w-2 h-2 rounded-full ${dotClass} shrink-0`} />
             )}
-            <span>{ankiChecking ? '확인 중...' : statusInfo.label}</span>
+            <span>{ankiChecking ? tr('확인 중...', '检测中...') : statusInfo.label}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleLocale}
+            aria-label={tr('언어 전환 (현재 한국어 → 中文)', '切换语言（当前中文 → 한국어）')}
+            title={tr('UI 및 AI 해설 언어를 중국어(간체)로 전환', '切换界面与 AI 解析语言为韩语')}
+            className={pill}
+          >
+            <Languages className="w-3.5 h-3.5" />
+            <span>{isZh ? '中文' : '한국어'}</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenShortcuts}
-            title="단축키 안내 (?)"
+            title={tr('단축키 안내 (?)', '快捷键说明 (?)')}
             className={pill}
           >
             <Keyboard className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">단축키</span>
+            <span className="hidden sm:inline">{tr('단축키', '快捷键')}</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenSettings}
-            title="API 키 및 저장 경로 설정"
+            title={tr('API 키 및 저장 경로 설정', 'API 密钥与路径设置')}
             className={pill}
           >
             <Settings className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">설정</span>
+            <span className="hidden sm:inline">{tr('설정', '设置')}</span>
           </button>
 
           <button
             type="button"
             onClick={onCycleTheme}
-            aria-label={`테마 전환 (${THEME_TITLES[themePref]})`}
-            title={THEME_TITLES[themePref]}
+            aria-label={tr(`테마 전환 (${themeTitles[themePref]})`, `切换主题 (${themeTitles[themePref]})`)}
+            title={themeTitles[themePref]}
             className="grid h-[30px] w-[30px] place-items-center rounded-lg border border-control-line bg-seg-track text-list-ink hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
           >
             {themePref === 'system' ? <Monitor className="w-4 h-4" /> : theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}

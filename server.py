@@ -114,8 +114,9 @@ def _client_key(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def _login_html(error: str = "") -> str:
-    err_block = f'<p class="err">{html.escape(error)}</p>' if error else ""
+def _login_html(error_ko: str = "", error_zh: str = "") -> str:
+    err_attr = f'data-ko="{html.escape(error_ko)}" data-zh="{html.escape(error_zh)}"' if error_ko else ""
+    err_block = f'<p class="err" id="err" {err_attr}>{html.escape(error_ko)}</p>' if error_ko else ""
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -125,19 +126,54 @@ def _login_html(error: str = "") -> str:
   <style>
     body {{ margin:0; min-height:100vh; display:grid; place-items:center; background:#141413; color:#f4f3ee; font-family:-apple-system,BlinkMacSystemFont,sans-serif; }}
     form {{ width:min(320px,90vw); padding:28px; border-radius:12px; background:#1e1e1c; border:1px solid #2e2e2a; display:flex; flex-direction:column; gap:12px; }}
-    h1 {{ margin:0 0 4px; font-size:18px; font-weight:600; }}
+    .top {{ display:flex; align-items:center; justify-content:space-between; gap:8px; }}
+    h1 {{ margin:0; font-size:18px; font-weight:600; }}
+    .lang {{ display:inline-flex; gap:4px; }}
+    .lang button {{ padding:4px 8px; border-radius:6px; border:1px solid #3a3a35; background:transparent; color:#b8b6ae; font-size:12px; font-weight:500; cursor:pointer; }}
+    .lang button.active {{ background:#e5e3dc; color:#141413; border-color:#e5e3dc; }}
     input {{ padding:10px 12px; border-radius:8px; border:1px solid #3a3a35; background:#141413; color:#f4f3ee; font-size:16px; }}
-    button {{ padding:10px 12px; border-radius:8px; border:none; background:#e5e3dc; color:#141413; font-size:15px; font-weight:600; cursor:pointer; }}
+    button[type=submit] {{ padding:10px 12px; border-radius:8px; border:none; background:#e5e3dc; color:#141413; font-size:15px; font-weight:600; cursor:pointer; }}
     .err {{ margin:0; color:#f87171; font-size:13px; }}
   </style>
 </head>
 <body>
   <form method="post" action="/login">
-    <h1>Shadowing Player</h1>
+    <div class="top">
+      <h1>Shadowing Player</h1>
+      <div class="lang">
+        <button type="button" id="btn-ko">한국어</button>
+        <button type="button" id="btn-zh">中文</button>
+      </div>
+    </div>
     {err_block}
-    <input type="password" name="password" placeholder="Password" autocomplete="current-password" autofocus required />
-    <button type="submit">Enter</button>
+    <input id="pw" type="password" name="password" placeholder="비밀번호" autocomplete="current-password" autofocus required />
+    <button type="submit" id="submit-btn">입장</button>
   </form>
+  <script>
+    (function () {{
+      var KEY = 'sp_ui_lang';
+      var koBtn = document.getElementById('btn-ko');
+      var zhBtn = document.getElementById('btn-zh');
+      var pw = document.getElementById('pw');
+      var sub = document.getElementById('submit-btn');
+      var err = document.getElementById('err');
+      function apply(lang) {{
+        var zh = lang === 'zh';
+        document.documentElement.lang = zh ? 'zh-CN' : 'ko';
+        koBtn.className = zh ? '' : 'active';
+        zhBtn.className = zh ? 'active' : '';
+        pw.placeholder = zh ? '请输入密码' : '비밀번호';
+        sub.textContent = zh ? '进入' : '입장';
+        if (err) err.textContent = zh ? (err.getAttribute('data-zh') || '') : (err.getAttribute('data-ko') || '');
+        try {{ localStorage.setItem(KEY, zh ? 'zh' : 'ko'); }} catch (e) {{}}
+      }}
+      var saved = 'ko';
+      try {{ saved = localStorage.getItem(KEY) || 'ko'; }} catch (e) {{}}
+      apply(saved === 'zh' ? 'zh' : 'ko');
+      koBtn.onclick = function () {{ apply('ko'); }};
+      zhBtn.onclick = function () {{ apply('zh'); }};
+    }})();
+  </script>
 </body>
 </html>"""
 
@@ -157,13 +193,22 @@ async def login_submit(request: Request):
 
     client_ip = _client_key(request)
     if is_login_rate_limited(client_ip):
-        return HTMLResponse(_login_html("시도 횟수를 초과했습니다. 15분 후 다시 시도하세요."), status_code=429)
+        return HTMLResponse(
+            _login_html(
+                "시도 횟수를 초과했습니다. 15분 후 다시 시도하세요.",
+                "尝试次数过多，请 15 分钟后再试。",
+            ),
+            status_code=429,
+        )
 
     raw_body = (await request.body()).decode("utf-8", errors="ignore")
     submitted = (parse_qs(raw_body).get("password") or [""])[0].strip()
     if not hmac.compare_digest(submitted, password):
         record_login_failure(client_ip)
-        return HTMLResponse(_login_html("비밀번호가 올바르지 않습니다."), status_code=401)
+        return HTMLResponse(
+            _login_html("비밀번호가 올바르지 않습니다.", "密码不正确。"),
+            status_code=401,
+        )
 
     clear_login_failures(client_ip)
     proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()

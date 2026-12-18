@@ -3,6 +3,7 @@ import { BookOpen, Download, Loader2, MessageSquare, Send, Table2, Trash2 } from
 import type { ExportItemPayload, ExtractionTab, SavedVocabItem, SubtitleItem } from '../types';
 import { formatTime } from '../utils/subtitles';
 import { addSentencesBulkToAnki, addSentenceToAnki, addVocabCardToAnki, exportApkg, exportCsv } from '../api';
+import { useI18n } from '../i18n';
 
 interface ExtractionPanelProps {
   subtitles: SubtitleItem[];
@@ -38,6 +39,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
   onRemoveVocab,
   onToast,
 }) => {
+  const { tr } = useI18n();
   const [activeTab, setActiveTab] = useState<ExtractionTab>('sentences');
   const [exportingKind, setExportingKind] = useState<'apkg' | 'csv' | 'anki' | null>(null);
   const [bulkProgressText, setBulkProgressText] = useState<string | null>(null);
@@ -93,9 +95,9 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
     try {
       if (format === 'apkg') await exportApkg(items, deckName);
       else await exportCsv(items, deckName);
-      onToast(`${format.toUpperCase()} 파일 다운로드를 시작했습니다.`, 'success');
+      onToast(tr(`${format.toUpperCase()} 파일 다운로드를 시작했습니다.`, `已开始下载 ${format.toUpperCase()} 文件。`), 'success');
     } catch (err) {
-      onToast(err instanceof Error ? err.message : '내보내기 실패', 'error');
+      onToast(err instanceof Error ? err.message : tr('내보내기 실패', '导出失败'), 'error');
     } finally {
       setExportingKind(null);
     }
@@ -272,7 +274,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
-            <span className="num">문장 ({sortedStarred.length})</span>
+            <span className="num">{tr(`문장 (${sortedStarred.length})`, `句子 (${sortedStarred.length})`)}</span>
           </button>
 
           <button
@@ -285,7 +287,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span className="num">단어/표현 ({pendingVocab.length})</span>
+            <span className="num">{tr(`단어/표현 (${pendingVocab.length})`, `词汇/短语 (${pendingVocab.length})`)}</span>
           </button>
         </div>
 
@@ -297,7 +299,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
             className="inline-flex items-center gap-1 h-7 px-2 rounded-md hover:bg-surface-3 text-[11px] font-medium text-ink-2 hover:text-ink disabled:opacity-40 cursor-pointer"
           >
             <Download className="w-3 h-3" />
-            <span>{exportingKind === 'apkg' ? '생성 중' : '.apkg'}</span>
+            <span>{exportingKind === 'apkg' ? tr('생성 중', '生成中') : '.apkg'}</span>
           </button>
 
           <button
@@ -307,7 +309,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
             className="inline-flex items-center gap-1 h-7 px-2 rounded-md hover:bg-surface-3 text-[11px] font-medium text-ink-2 hover:text-ink disabled:opacity-40 cursor-pointer"
           >
             <Table2 className="w-3 h-3" />
-            <span>{exportingKind === 'csv' ? '생성 중' : '.csv'}</span>
+            <span>{exportingKind === 'csv' ? tr('생성 중', '生成中') : '.csv'}</span>
           </button>
 
           <button
@@ -321,7 +323,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
             ) : (
               <Send className="w-3.5 h-3.5" />
             )}
-            <span>{activeTab === 'sentences' ? '문장 전체 Anki 전송' : '단어 전체 Anki 전송'}</span>
+            <span>{activeTab === 'sentences' ? tr('문장 전체 Anki 전송', '全部句子发送到 Anki') : tr('단어 전체 Anki 전송', '全部词汇发送到 Anki')}</span>
           </button>
         </div>
       </div>
@@ -331,9 +333,11 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
         {activeTab === 'sentences' ? (
           sortedStarred.length === 0 ? (
             <div className="py-12 px-4 text-center text-xs text-ink-3 leading-relaxed">
-              보관된 문장이 없습니다.
+              {tr('보관된 문장이 없습니다.', '暂无收藏的句子。')}
               <br />
-              자막 목록 또는 말하기 모드에서 <strong className="text-ink-2">보관 (A)</strong>을 눌러 문장을 모아보세요.
+              {tr('자막 목록 또는 말하기 모드에서 ', '在字幕列表或跟读模式中点击 ')}
+              <strong className="text-ink-2">{tr('보관 (A)', '收藏 (A)')}</strong>
+              {tr('을 눌러 문장을 모아보세요.', ' 收集句子。')}
             </div>
           ) : (
             sortedStarred.map((idx) => {
@@ -342,7 +346,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
               const timeStr =
                 sub && sub.start_ms !== undefined && sub.end_ms !== undefined
                   ? `${formatTime(sub.start_ms)} ~ ${formatTime(sub.end_ms)}`
-                  : `문장 #${idx + 1}`;
+                  : tr(`문장 #${idx + 1}`, `句子 #${idx + 1}`);
               const isBusy = busyCardId === `sent-${idx}`;
 
               return (
@@ -360,7 +364,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
                         className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-good/15 hover:bg-good/25 border border-good/30 text-good text-[11px] font-medium cursor-pointer disabled:opacity-50"
                       >
                         <Send className="w-3 h-3" />
-                        <span>{isBusy ? '추출 중' : '개별 추출'}</span>
+                        <span>{isBusy ? tr('추출 중', '导出中') : tr('개별 추출', '单独导出')}</span>
                       </button>
                       <button
                         type="button"
@@ -368,7 +372,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
                         className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-danger/10 hover:bg-danger/20 border border-danger/25 text-danger text-[11px] font-medium cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" />
-                        <span>삭제</span>
+                        <span>{tr('삭제', '删除')}</span>
                       </button>
                     </div>
                   </div>
@@ -377,7 +381,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
                     rows={2}
                     value={sentenceVal}
                     onChange={(e) => onEditSentence(idx, e.target.value)}
-                    placeholder="영어 문장"
+                    placeholder={tr('영어 문장', '英文句子')}
                     className="w-full rounded-lg bg-surface border border-line px-2.5 py-2 text-[15px] leading-relaxed text-ink outline-none focus:border-accent resize-y"
                   />
                 </div>
@@ -386,9 +390,11 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
           )
         ) : pendingVocab.length === 0 ? (
           <div className="py-12 px-4 text-center text-xs text-ink-3 leading-relaxed">
-            보관된 단어/표현이 없습니다.
+            {tr('보관된 단어/표현이 없습니다.', '暂无收藏的词汇或短语。')}
             <br />
-            자막에서 단어를 클릭해 <strong className="text-ink-2">보관 (A)</strong>을 눌러보세요.
+            {tr('자막에서 단어를 클릭해 ', '点击字幕中的单词并按 ')}
+            <strong className="text-ink-2">{tr('보관 (A)', '收藏 (A)')}</strong>
+            {tr('을 눌러보세요.', ' 即可收藏。')}
           </div>
         ) : (
           pendingVocab.map((v) => {
@@ -403,7 +409,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
                     type="text"
                     value={v.word}
                     onChange={(e) => onUpdateVocab(v.id, { word: e.target.value })}
-                    placeholder="단어/표현"
+                    placeholder={tr('단어/표현', '词汇/短语')}
                     className="flex-1 min-w-0 h-7 px-2 rounded-md bg-surface border border-line text-[13px] font-semibold text-ink outline-none focus:border-accent"
                   />
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -414,7 +420,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
                       className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-accent/15 hover:bg-accent/25 border border-accent/30 text-accent text-[11px] font-medium cursor-pointer disabled:opacity-50"
                     >
                       <Send className="w-3 h-3" />
-                      <span>{isBusy ? '전송 중' : 'Anki 전송'}</span>
+                      <span>{isBusy ? tr('전송 중', '发送中') : tr('Anki 전송', '发送到 Anki')}</span>
                     </button>
                     <button
                       type="button"
@@ -422,7 +428,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
                       className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-danger/10 hover:bg-danger/20 border border-danger/25 text-danger text-[11px] font-medium cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
-                      <span>삭제</span>
+                      <span>{tr('삭제', '删除')}</span>
                     </button>
                   </div>
                 </div>
@@ -431,7 +437,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
                   type="text"
                   value={v.meaning}
                   onChange={(e) => onUpdateVocab(v.id, { meaning: e.target.value })}
-                  placeholder="뜻/해석"
+                  placeholder={tr('뜻/해석', '释义')}
                   className="w-full h-8 rounded-lg bg-surface border border-line px-2.5 text-xs font-medium text-good outline-none focus:border-accent"
                 />
 
@@ -439,7 +445,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
                   type="text"
                   value={v.example}
                   onChange={(e) => onUpdateVocab(v.id, { example: e.target.value })}
-                  placeholder="예문"
+                  placeholder={tr('예문', '例句')}
                   className="w-full h-7 rounded-lg bg-surface border border-line px-2.5 text-[11px] italic text-ink-3 outline-none focus:border-accent"
                 />
               </div>

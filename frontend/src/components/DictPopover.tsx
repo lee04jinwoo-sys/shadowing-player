@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { addVocabCardToAnki, lookupWord } from '../api';
+import { useI18n } from '../i18n';
 import type {
   DictLookupResult,
   DictPopoverRequest,
@@ -61,6 +62,7 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
   onSaveVocabLocal,
   onToast,
 }) => {
+  const { locale, tr } = useI18n();
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const requestSeqRef = useRef(0);
   const activePromiseRef = useRef<Promise<DictLookupResult> | null>(null);
@@ -144,7 +146,7 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
     );
     setSavedMode(existing ? (existing.extracted ? 'anki' : 'local') : 'none');
 
-    const promise = lookupWord(word, request.context);
+    const promise = lookupWord(word, request.context, locale);
     activePromiseRef.current = promise;
 
     promise
@@ -168,7 +170,7 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
       })
       .catch((err: unknown) => {
         if (seq !== requestSeqRef.current) return;
-        setErrorMsg(err instanceof Error ? err.message : '사전 조회에 실패했습니다.');
+        setErrorMsg(err instanceof Error ? err.message : tr('사전 조회에 실패했습니다.', '词典查询失败。'));
       })
       .finally(() => {
         if (seq === requestSeqRef.current) {
@@ -176,11 +178,11 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
           activePromiseRef.current = null;
         }
       });
-  }, [request, handleClose]);
+  }, [request, handleClose, locale, tr]);
 
   const handleSpeak = useCallback(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      onToast('이 브라우저는 음성 합성(TTS)을 지원하지 않습니다.', 'warn');
+      onToast(tr('이 브라우저는 음성 합성(TTS)을 지원하지 않습니다.', '当前浏览器不支持语音合成 (TTS)。'), 'warn');
       return;
     }
     const targetWord = editWord.trim() || cleanWord;
@@ -251,21 +253,21 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
           setSavedMode('anki');
           onToast(
             res.duplicate
-              ? `'${wordVal}' Anki 중복 카드 확인 — 보관 완료`
-              : `'${wordVal}' Anki 카드 생성 및 보관 완료`,
+              ? tr(`'${wordVal}' Anki 중복 카드 확인 — 보관 완료`, `'${wordVal}' 在 Anki 中已存在 — 已保存`)
+              : tr(`'${wordVal}' Anki 카드 생성 및 보관 완료`, `'${wordVal}' 已创建 Anki 卡片并保存`),
             'success',
           );
         } else {
           setSavedMode('local');
-          onToast(`Anki 전송 실패 (${res.error || '오류'}) — 로컬 대기열에 보관됨`, 'warn');
+          onToast(tr(`Anki 전송 실패 (${res.error || '오류'}) — 로컬 대기열에 보관됨`, `Anki 发送失败 (${res.error || '错误'}) — 已存入本地队列`), 'warn');
         }
       } catch {
         setSavedMode('local');
-        onToast('Anki 연결 오류 — 추출 대기열에 보관됨', 'warn');
+        onToast(tr('Anki 연결 오류 — 추출 대기열에 보관됨', 'Anki 连接错误 — 已存入导出队列'), 'warn');
       }
     } else {
       setSavedMode('local');
-      onToast(`'${wordVal}' 로컬 보관 완료 (추출 탭 대기열에 추가됨)`, 'info');
+      onToast(tr(`'${wordVal}' 로컬 보관 완료 (추출 탭 대기열에 추가됨)`, `'${wordVal}' 已保存到本地（已加入导出队列）`), 'info');
     }
 
     setSaving(false);
@@ -343,7 +345,7 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
     <div
       ref={popoverRef}
       role="dialog"
-      aria-label="단어 사전 팝오버"
+      aria-label={tr('단어 사전 팝오버', '词典弹窗')}
       style={{ left: `${coords.left}px`, top: `${coords.top}px` }}
       className="fixed z-[8500] w-[344px] max-w-[calc(100vw-24px)] rounded-2xl bg-surface border border-line-strong shadow-2xl overflow-hidden text-ink"
     >
@@ -355,14 +357,14 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
               type="text"
               value={editWord}
               onChange={(e) => setEditWord(e.target.value)}
-              aria-label="표제어"
+              aria-label={tr('표제어', '词条')}
               className="min-w-0 flex-1 bg-transparent text-base font-semibold tracking-tight text-ink border-b border-transparent focus:border-accent focus:outline-none"
             />
             <button
               type="button"
               onClick={handleSpeak}
-              title="발음 듣기"
-              aria-label="발음 듣기"
+              title={tr('발음 듣기', '朗读发音')}
+              aria-label={tr('발음 듣기', '朗读发音')}
               className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-ink-2 hover:text-accent hover:bg-surface border border-transparent hover:border-line transition-colors cursor-pointer shrink-0"
             >
               <Volume2 className="w-3.5 h-3.5" />
@@ -373,16 +375,16 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
               type="text"
               value={editPhonetic}
               onChange={(e) => setEditPhonetic(e.target.value)}
-              placeholder="/발음기호/"
-              aria-label="발음기호"
+              placeholder={tr('/발음기호/', '/音标/')}
+              aria-label={tr('발음기호', '音标')}
               className="w-28 bg-transparent font-mono text-[11px] text-ink-3 border-b border-transparent focus:border-accent focus:outline-none"
             />
             <input
               type="text"
               value={editPos}
               onChange={(e) => setEditPos(e.target.value)}
-              placeholder="품사"
-              aria-label="품사"
+              placeholder={tr('품사', '词性')}
+              aria-label={tr('품사', '词性')}
               className={`w-20 px-1.5 py-0.5 rounded-md border text-[10.5px] font-medium text-center focus:outline-none ${getPosBadgeClass(editPos)}`}
             />
           </div>
@@ -390,8 +392,8 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
         <button
           type="button"
           onClick={handleClose}
-          title="닫기 (Esc)"
-          aria-label="사전 닫기"
+          title={tr('닫기 (Esc)', '关闭 (Esc)')}
+          aria-label={tr('사전 닫기', '关闭词典')}
           className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-ink-3 hover:text-ink hover:bg-surface-2 transition-colors cursor-pointer shrink-0"
         >
           <X className="w-4 h-4" />
@@ -403,7 +405,7 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
         {loading && !result && (
           <div className="flex items-center gap-2 py-4 text-xs text-ink-2 justify-center">
             <Loader2 className="w-4 h-4 animate-spin text-accent" />
-            <span>AI 문맥 사전 조회 중...</span>
+            <span>{tr('AI 문맥 사전 조회 중...', 'AI 语境词典查询中...')}</span>
           </div>
         )}
 
@@ -417,26 +419,26 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
           <>
             <div>
               <label className="block text-[10.5px] font-medium text-ink-3 mb-1">
-                문맥 핵심 뜻 (클릭해 수정 가능)
+                {tr('문맥 핵심 뜻 (클릭해 수정 가능)', '语境核心释义（点击可编辑）')}
               </label>
               <input
                 type="text"
                 value={editMeaning}
                 onChange={(e) => setEditMeaning(e.target.value)}
-                placeholder="핵심 의미 입력"
+                placeholder={tr('핵심 의미 입력', '输入核心释义')}
                 className="w-full px-2.5 py-1.5 rounded-lg bg-canvas border border-line text-sm font-medium text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
             <div>
               <label className="block text-[10.5px] font-medium text-ink-3 mb-1">
-                예문
+                {tr('예문', '例句')}
               </label>
               <textarea
                 rows={2}
                 value={editExample}
                 onChange={(e) => setEditExample(e.target.value)}
-                placeholder="예문"
+                placeholder={tr('예문', '例句')}
                 className="w-full px-2.5 py-1.5 rounded-lg bg-canvas border border-line text-xs text-ink-2 leading-relaxed italic resize-none focus:border-accent focus:outline-none"
               />
             </div>
@@ -472,12 +474,12 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
       <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-t border-line bg-surface-2/40">
         <span className="text-[11px] text-ink-3">
           {savedMode === 'anki'
-            ? 'Anki 전송됨'
+            ? tr('Anki 전송됨', '已发送到 Anki')
             : savedMode === 'local'
-              ? '추출 대기열 보관됨'
+              ? tr('추출 대기열 보관됨', '已存入导出队列')
               : ankiConnected
-                ? '저장 시 Anki 즉시 전송'
-                : '오프라인 — 대기열에 저장'}
+                ? tr('저장 시 Anki 즉시 전송', '保存时立即发送到 Anki')
+                : tr('오프라인 — 대기열에 저장', '离线 — 保存到队列')}
         </span>
         <button
           type="button"
@@ -500,12 +502,12 @@ export const DictPopover: React.FC<DictPopoverProps> = ({
           )}
           <span>
             {saving
-              ? '저장 중...'
+              ? tr('저장 중...', '保存中...')
               : savedMode === 'anki'
-                ? '다시 보관 (A)'
+                ? tr('다시 보관 (A)', '再次保存 (A)')
                 : savedMode === 'local'
-                  ? 'Anki 재전송 (A)'
-                  : '보관 (A)'}
+                  ? tr('Anki 재전송 (A)', '重新发送 Anki (A)')
+                  : tr('보관 (A)', '收藏 (A)')}
           </span>
         </button>
       </div>
