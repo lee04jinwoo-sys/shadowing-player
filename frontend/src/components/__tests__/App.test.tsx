@@ -5,7 +5,7 @@ import { saveThemePref } from '../../utils/storage';
 
 describe('App UI shell & interactions', () => {
   beforeEach(() => {
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input.toString();
       if (url.startsWith('/api/files')) {
         return new Response(
@@ -31,11 +31,17 @@ describe('App UI shell & interactions', () => {
           { status: 200 },
         );
       }
+      if (url.startsWith('/api/youtube/info') && String(init?.body).includes('ytblocked00')) {
+        return new Response(JSON.stringify({ success: true, video_id: 'ytblocked00', title: 'Blocked Talk' }));
+      }
       if (url.startsWith('/api/youtube/info')) {
         return new Response(
           JSON.stringify({ success: true, video_id: 'yt123456789', title: 'Sample YouTube Talk' }),
           { status: 200 },
         );
+      }
+      if (url.startsWith('/api/youtube/subtitles/ytblocked00')) {
+        return new Response(JSON.stringify({ detail: 'youtube_blocked' }), { status: 503 });
       }
       if (url.startsWith('/api/youtube/subtitles/yt123456789')) {
         return new Response(
@@ -137,6 +143,20 @@ describe('App UI shell & interactions', () => {
       expect(screen.getByText('쇼에 오신 것을 환영합니다.')).toBeInTheDocument();
     });
     expect(screen.queryByText('유튜브 자막입니다.')).not.toBeInTheDocument();
+  });
+
+  it('says YouTube blocked the server instead of claiming the video has no captions', async () => {
+    localStorage.setItem(
+      'shadowing_last_watched',
+      JSON.stringify({ epKey: 'ytblocked00', timeMs: 0, sourceMode: 'youtube' }),
+    );
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/YouTube가 서버의 자막 요청을 차단/).length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByText(/영어 자막\(CC\)을 찾지 못했습니다/)).not.toBeInTheDocument();
   });
 
   it('persists all batch-extracted sentence indices without race condition loss', async () => {

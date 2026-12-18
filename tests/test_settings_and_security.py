@@ -1,6 +1,7 @@
 """Regression & hardening tests for app settings, API keys, Anki completer, and route validation."""
 import io
 import json
+import pytest
 import urllib.request
 from pathlib import Path
 
@@ -200,3 +201,32 @@ def test_youtube_info_falls_back_to_oembed_and_detects_cookiefile(tmp_path: Path
     assert info["title"] == "Fallback Title"
     assert info["channel"] == "Fallback Channel"
     assert seen_opts and seen_opts[0].get("cookiefile") == str(cookie_path)
+
+
+def test_youtube_subtitles_reports_bot_block_instead_of_empty_list(tmp_path: Path, monkeypatch):
+    import yt_dlp
+    from fastapi import HTTPException
+    from backend import youtube_fetcher
+    from backend.routers.youtube import get_youtube_subtitles
+
+    monkeypatch.setattr(youtube_fetcher, "CACHE_DIR", str(tmp_path))
+
+    class BlockedYDL:
+        def __init__(self, opts):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, url, download=False):
+            raise yt_dlp.utils.DownloadError("Sign in to confirm you\u2019re not a bot.")
+
+    monkeypatch.setattr(yt_dlp, "YoutubeDL", BlockedYDL)
+
+    with pytest.raises(HTTPException) as err:
+        get_youtube_subtitles("CC9SWcNfvCk")
+    assert err.value.status_code == 503
+    assert err.value.detail == "youtube_blocked"

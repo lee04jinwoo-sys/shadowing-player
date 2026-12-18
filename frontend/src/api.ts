@@ -202,7 +202,10 @@ export async function fetchYouTubeInfo(url: string): Promise<YouTubeInfoResponse
 
 export async function fetchYouTubeSubtitles(videoId: string): Promise<SubtitleItem[]> {
   const res = await fetch(`/api/youtube/subtitles/${encodeURIComponent(videoId)}`);
-  if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { detail?: string };
+    throw new Error(err.detail || `HTTP error ${res.status}`);
+  }
   const data: unknown = await res.json();
   return Array.isArray(data) ? (data as SubtitleItem[]) : [];
 }

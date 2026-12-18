@@ -20,6 +20,10 @@ os.makedirs(CACHE_DIR, exist_ok=True)
 import urllib.parse
 
 
+class YouTubeBlockedError(Exception):
+    """YouTube refused this server's request with its bot check; says nothing about the captions."""
+
+
 def extract_video_id(url: str) -> str | None:
     """YouTube URL 또는 비디오 ID에서 11자리 video_id를 완벽하게 추출"""
     if not url:
@@ -265,6 +269,8 @@ def fetch_youtube_subtitles(video_id: str) -> list:
             logger.error(f"Failed to fetch YouTube subtitles: {e}")
             import traceback
             traceback.print_exc()
+            if "not a bot" in str(e):
+                raise YouTubeBlockedError(video_id) from e
             return []
 
 

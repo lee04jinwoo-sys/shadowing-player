@@ -261,8 +261,14 @@ function AppInner() {
         saveLastWatched(videoId, resumeMs ?? 0, 'youtube');
       } catch (err: unknown) {
         if (seq !== mediaLoadSeqRef.current) return;
-        const msg =
+        let msg =
           err instanceof Error ? err.message : tr('YouTube 영상을 불러오는 데 실패했습니다.', '加载 YouTube 视频失败。');
+        if (msg === 'youtube_blocked') {
+          msg = tr(
+            'YouTube가 서버의 자막 요청을 차단해 자막을 가져오지 못했습니다. 영상에 자막이 없다는 뜻은 아닙니다.',
+            'YouTube 拦截了服务器的字幕请求，无法获取字幕。这并不表示视频没有字幕。',
+          );
+        }
         setSubErrorMsg(msg);
         setSubErrorHintQuery(trimmed.startsWith('http') ? 'TED-Ed english' : trimmed);
         showToast(msg, 'error');

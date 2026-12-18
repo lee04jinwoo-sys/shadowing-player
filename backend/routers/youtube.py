@@ -6,7 +6,7 @@ import re
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from backend.app_dirs import load_settings
-from backend.youtube_fetcher import extract_video_id, fetch_youtube_info, fetch_youtube_subtitles, search_youtube
+from backend.youtube_fetcher import extract_video_id, fetch_youtube_info, fetch_youtube_subtitles, search_youtube, YouTubeBlockedError
 from backend.youtube_subscriptions import DEFAULT_ENGLISH_CHANNELS, fetch_channel_recent_videos
 
 router = APIRouter(prefix="/api/youtube")
@@ -65,5 +65,7 @@ def get_youtube_info(data: YouTubeURLModel):
 def get_youtube_subtitles(video_id: str):
     if not _YT_VIDEO_ID_RE.fullmatch(video_id):
         raise HTTPException(status_code=400, detail="Invalid YouTube video ID")
-    subs = fetch_youtube_subtitles(video_id)
-    return subs
+    try:
+        return fetch_youtube_subtitles(video_id)
+    except YouTubeBlockedError:
+        raise HTTPException(status_code=503, detail="youtube_blocked")
