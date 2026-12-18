@@ -43,6 +43,9 @@ describe('VideoStage', () => {
     );
 
     const slider = screen.getByRole('slider', { name: '대사 진행률' });
+    const videoEl = document.querySelector('video');
+    expect(videoEl).not.toBeNull();
+    expect(videoEl?.getAttribute('preload')).toBe('auto');
     fireEvent.keyDown(slider, { code: 'ArrowRight', key: 'ArrowRight' });
     expect(onSeekToSubtitle).toHaveBeenCalledWith(2);
 

@@ -7,6 +7,7 @@ can still send requests to localhost. This middleware refuses:
 - a cross-site fetch (Sec-Fetch-Site: cross-site) that is not a top-level
   navigation. Navigations stay allowed so the Google OAuth redirect works.
 """
+import os
 from urllib.parse import urlsplit
 
 from starlette.responses import PlainTextResponse
@@ -14,14 +15,26 @@ from starlette.responses import PlainTextResponse
 LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
+def allowed_hosts() -> set[str]:
+    """Return loopback hosts plus any comma-separated ALLOWED_HOSTS env entries (e.g. Tailscale Serve)."""
+    raw = os.getenv("ALLOWED_HOSTS", "")
+    extra = {h.strip().lower() for h in raw.split(",") if h.strip()}
+    return LOOPBACK_HOSTS | extra
+
+
 def _hostname(host_header: str) -> str:
     """'localhost:8080' -> 'localhost', '[::1]:8080' -> '::1'."""
     return (urlsplit(f"//{host_header}").hostname or "").lower()
 
 
-def is_loopback_origin(origin: str) -> bool:
+def is_allowed_origin(origin: str, hosts: set[str] | None = None) -> bool:
     parts = urlsplit(origin)
-    return parts.scheme in ("http", "https") and (parts.hostname or "").lower() in LOOPBACK_HOSTS
+    target_hosts = hosts if hosts is not None else allowed_hosts()
+    return parts.scheme in ("http", "https") and (parts.hostname or "").lower() in target_hosts
+
+
+def is_loopback_origin(origin: str) -> bool:
+    return is_allowed_origin(origin, LOOPBACK_HOSTS)
 
 
 class LocalOnlyMiddleware:
@@ -40,10 +53,11 @@ class LocalOnlyMiddleware:
 
     @staticmethod
     def _refusal_reason(headers: dict) -> str:
-        if _hostname(headers.get("host", "")) not in LOOPBACK_HOSTS:
+        hosts = allowed_hosts()
+        if _hostname(headers.get("host", "")) not in hosts:
             return "host"
         origin = headers.get("origin")
-        if origin and not is_loopback_origin(origin):  # "null" (sandboxed page) is refused too
+        if origin and not is_allowed_origin(origin, hosts):  # "null" (sandboxed page) is refused too
             return "origin"
         if headers.get("sec-fetch-site") == "cross-site" and headers.get("sec-fetch-mode") != "navigate":
             return "cross-site"

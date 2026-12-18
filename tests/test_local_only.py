@@ -108,3 +108,66 @@ def test_frontend_files_are_revalidated(client):
 def test_spa_fallback_does_not_mask_api_404(client):
     res = client.get("/api/nonexistent-endpoint")
     assert res.status_code == 404
+
+
+def test_allowed_hosts_env_permits_tailscale_host_and_origin(client, monkeypatch):
+    from backend.routers import settings as settings_router
+    monkeypatch.setenv("ALLOWED_HOSTS", "oracle-quant.tailfcec2f.ts.net")
+    monkeypatch.setattr(settings_router, "load_settings", lambda: {})
+    monkeypatch.setattr(settings_router, "save_settings", lambda s: None)
+
+    ok_get = client.get("/health", headers={"host": "oracle-quant.tailfcec2f.ts.net:8080"})
+    assert ok_get.status_code == 200
+
+    ok_post = client.post(
+        "/api/settings/",
+        json={},
+        headers={
+            "host": "oracle-quant.tailfcec2f.ts.net:8080",
+            "origin": "https://oracle-quant.tailfcec2f.ts.net:8080",
+        },
+    )
+    assert ok_post.status_code == 200
+
+    bad_host = client.get("/health", headers={"host": "evil.example.com"})
+    assert bad_host.status_code == 403
+
+    bad_origin = client.post(
+        "/api/settings/",
+        json={},
+        headers={
+            "host": "oracle-quant.tailfcec2f.ts.net:8080",
+            "origin": "https://evil.example.com",
+        },
+    )
+    assert bad_origin.status_code == 403
+
+
+def test_oauth_url_respects_forwarded_https_proto(client, monkeypatch):
+    from backend.routers import auth as auth_router
+    monkeypatch.setenv("ALLOWED_HOSTS", "oracle-quant.tailfcec2f.ts.net")
+    monkeypatch.setattr(auth_router, "load_settings", lambda: {"google_client_id": "cid-123"})
+
+    res = client.get(
+        "/api/auth/google/url",
+        headers={
+            "host": "oracle-quant.tailfcec2f.ts.net:8080",
+            "x-forwarded-proto": "https",
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["success"] is True
+    assert "redirect_uri=https%3A%2F%2Foracle-quant.tailfcec2f.ts.net%3A8080%2Fapi%2Fauth%2Fgoogle%2Fcallback" in body["auth_url"]
+
+
+def test_video_stream_sets_private_cache_control_and_supports_range(client, monkeypatch, tmp_path):
+    from backend.routers import video as video_router
+    sample = tmp_path / "ep.mp4"
+    sample.write_bytes(b"0123456789abcdef")
+    monkeypatch.setattr(video_router, "find_episode", lambda key: {"video_path": str(sample)})
+
+    res = client.get("/api/video/ep", headers={"range": "bytes=0-7"})
+    assert res.status_code == 206
+    assert res.content == b"01234567"
+    assert res.headers.get("cache-control") == "private, max-age=86400"

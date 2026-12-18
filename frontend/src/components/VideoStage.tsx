@@ -203,6 +203,7 @@ export const VideoStage: React.FC<VideoStageProps> = ({
         <video
           ref={videoRef}
           playsInline
+          preload="auto"
           className={`w-full h-full object-contain ${
             adapter === 'html5' && hasMedia && !aviUnsupported ? 'block' : 'hidden'
           }`}

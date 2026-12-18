@@ -62,9 +62,11 @@ def get_google_auth_url(request: Request):
             "auth_url": None,
         }
 
-    # Redirect URI based on current host
+    # Redirect URI based on current host and forwarded scheme (e.g. Tailscale Serve HTTPS)
     host = request.headers.get("host", "localhost:8000")
-    redirect_uri = f"http://{host}/api/auth/google/callback"
+    proto = request.headers.get("x-forwarded-proto", "http").split(",")[0].strip().lower()
+    scheme = proto if proto in ("http", "https") else "http"
+    redirect_uri = f"{scheme}://{host}/api/auth/google/callback"
 
     params = {
         "client_id": client_id,
@@ -91,7 +93,9 @@ def google_oauth_callback(code: Optional[str] = None, error: Optional[str] = Non
     client_secret = settings.get("google_client_secret", "")
     
     host = request.headers.get("host", "localhost:8000") if request else "localhost:8000"
-    redirect_uri = f"http://{host}/api/auth/google/callback"
+    proto = (request.headers.get("x-forwarded-proto", "http").split(",")[0].strip().lower()) if request else "http"
+    scheme = proto if proto in ("http", "https") else "http"
+    redirect_uri = f"{scheme}://{host}/api/auth/google/callback"
 
     try:
         # Exchange code for token

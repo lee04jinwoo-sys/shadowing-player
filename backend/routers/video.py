@@ -20,4 +20,8 @@ def stream_video(ep_key: str):
     if not os.path.exists(video_path):
         raise HTTPException(status_code=404, detail="Video file not found")
         
-    return FileResponse(video_path, media_type="video/mp4")
+    return FileResponse(
+        video_path,
+        media_type="video/mp4",
+        headers={"Cache-Control": "private, max-age=86400"},
+    )
