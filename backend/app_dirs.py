@@ -128,10 +128,9 @@ def get_video_dir() -> Path:
 
 
 def get_google_api_key() -> str:
-    """Get the Google API key from settings or environment."""
-    # Environment variable takes priority
-    env_key = os.getenv("GOOGLE_API_KEY", "")
-    if env_key:
-        return env_key
+    """Get the Google API key, preferring a non-empty key saved in settings.json over .env."""
     settings = load_settings()
-    return settings.get("google_api_key", "")
+    saved_key = str(settings.get("google_api_key", "") or "").strip()
+    if saved_key:
+        return saved_key
+    return os.getenv("GOOGLE_API_KEY", "").strip()

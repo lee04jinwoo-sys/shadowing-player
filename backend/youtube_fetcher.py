@@ -62,6 +62,40 @@ def extract_video_id(url: str) -> str | None:
     return None
 
 
+def _get_cookies_file() -> Optional[str]:
+    """Return path to a Netscape cookies.txt file for yt-dlp if configured or present in cache/."""
+    env_path = os.getenv("YTDLP_COOKIES_FILE", "").strip()
+    if env_path and os.path.isfile(env_path):
+        return env_path
+    default_path = os.path.join(os.path.dirname(CACHE_DIR), "youtube_cookies.txt")
+    if os.path.isfile(default_path):
+        return default_path
+    return None
+
+
+def _fetch_youtube_oembed(video_id: str, canonical_url: str) -> Optional[dict]:
+    """Fallback metadata lookup via YouTube oEmbed (no yt-dlp / bot check)."""
+    import requests
+    try:
+        resp = requests.get(
+            f"https://www.youtube.com/oembed?url={canonical_url}&format=json",
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            return {
+                "success": True,
+                "video_id": video_id,
+                "title": data.get("title", video_id),
+                "duration": 0,
+                "thumbnail": data.get("thumbnail_url", f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"),
+                "channel": data.get("author_name", ""),
+            }
+    except Exception as oembed_err:
+        logger.warning(f"oEmbed fallback failed for {video_id}: {oembed_err}")
+    return None
+
+
 def fetch_youtube_info(url: str) -> dict:
     """영상 메타데이터 (제목, ID, 길이, 썸네일) 반환"""
     import yt_dlp
@@ -72,11 +106,14 @@ def fetch_youtube_info(url: str) -> dict:
 
     canonical_url = f"https://www.youtube.com/watch?v={video_id}"
 
-    ydl_opts = {
+    ydl_opts: dict = {
         'quiet': True,
         'no_warnings': True,
         'skip_download': True,
     }
+    cookies_file = _get_cookies_file()
+    if cookies_file:
+        ydl_opts['cookiefile'] = cookies_file
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -91,6 +128,9 @@ def fetch_youtube_info(url: str) -> dict:
             }
     except Exception as e:
         logger.error(f"Failed to fetch YouTube info: {e}")
+        fallback = _fetch_youtube_oembed(video_id, canonical_url)
+        if fallback:
+            return fallback
         return {"success": False, "error": str(e)}
 
 
@@ -138,7 +178,10 @@ def fetch_youtube_subtitles(video_id: str) -> list:
             'subtitlesformat': 'json3',
             'outtmpl': os.path.join(tmpdir, '%(id)s.%(ext)s'),
         }
-        if browser_cookies:
+        cookies_file = _get_cookies_file()
+        if cookies_file:
+            ydl_opts['cookiefile'] = cookies_file
+        elif browser_cookies:
             ydl_opts['cookiesfrombrowser'] = browser_cookies
         
         try:

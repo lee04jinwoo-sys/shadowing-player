@@ -145,3 +145,58 @@ def test_oauth_callback_restricts_postmessage_to_same_origin(tmp_path: Path, mon
     assert res.status_code == 200
     assert "window.location.origin" in res.text
     assert "'*'" not in res.text
+
+
+def test_get_google_api_key_prefers_saved_settings_over_env(tmp_path: Path, monkeypatch):
+    settings_file = _patch_app_dirs(tmp_path, monkeypatch)
+    monkeypatch.setenv("GOOGLE_API_KEY", "AIzaOldDepletedEnvKey")
+    settings_file.write_text(json.dumps({"google_api_key": "AIzaNewSavedKey123"}), encoding="utf-8")
+
+    assert app_dirs.get_google_api_key() == "AIzaNewSavedKey123"
+
+
+def test_youtube_info_falls_back_to_oembed_and_detects_cookiefile(tmp_path: Path, monkeypatch):
+    from types import SimpleNamespace
+    import requests
+    import yt_dlp
+    from backend import youtube_fetcher
+
+    cookie_path = tmp_path / "youtube_cookies.txt"
+    cookie_path.write_text("# Netscape HTTP Cookie File\n", encoding="utf-8")
+    monkeypatch.setenv("YTDLP_COOKIES_FILE", str(cookie_path))
+    assert youtube_fetcher._get_cookies_file() == str(cookie_path)
+
+    seen_opts: list[dict] = []
+
+    class FailingYDL:
+        def __init__(self, opts):
+            seen_opts.append(opts)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, url, download=False):
+            raise RuntimeError("Sign in to confirm you're not a bot")
+
+    monkeypatch.setattr(yt_dlp, "YoutubeDL", FailingYDL)
+    monkeypatch.setattr(
+        requests,
+        "get",
+        lambda url, timeout=10: SimpleNamespace(
+            status_code=200,
+            json=lambda: {
+                "title": "Fallback Title",
+                "author_name": "Fallback Channel",
+                "thumbnail_url": "https://i.ytimg.com/vi/CC9SWcNfvCk/hqdefault.jpg",
+            },
+        ),
+    )
+
+    info = youtube_fetcher.fetch_youtube_info("https://www.youtube.com/watch?v=CC9SWcNfvCk")
+    assert info["success"] is True
+    assert info["title"] == "Fallback Title"
+    assert info["channel"] == "Fallback Channel"
+    assert seen_opts and seen_opts[0].get("cookiefile") == str(cookie_path)
