@@ -171,3 +171,57 @@ def test_video_stream_sets_private_cache_control_and_supports_range(client, monk
     assert res.status_code == 206
     assert res.content == b"01234567"
     assert res.headers.get("cache-control") == "private, max-age=86400"
+
+
+def test_app_password_blocks_unauthenticated_requests_and_allows_login_cookie(client, monkeypatch):
+    from backend import security
+    security.reset_login_rate_limit()
+    monkeypatch.setenv("APP_PASSWORD", "secret-pass")
+
+    # /health stays open for launcher health checks
+    assert client.get("/health").status_code == 200
+
+    # Browser root redirects to /login; API returns 401
+    root_res = client.get("/", follow_redirects=False)
+    assert root_res.status_code == 302
+    assert root_res.headers["location"] == "/login"
+
+    api_res = client.get("/api/files")
+    assert api_res.status_code == 401
+
+    # Login page renders
+    login_page = client.get("/login")
+    assert login_page.status_code == 200
+    assert 'type="password"' in login_page.text
+
+    # Wrong password returns 401
+    bad_login = client.post("/login", data={"password": "wrong"}, follow_redirects=False)
+    assert bad_login.status_code == 401
+
+    # Correct password sets HttpOnly session cookie and redirects to /
+    ok_login = client.post("/login", data={"password": "secret-pass"}, follow_redirects=False)
+    assert ok_login.status_code == 302
+    assert ok_login.headers["location"] == "/"
+    assert "sp_session=" in ok_login.headers.get("set-cookie", "")
+
+    # Authenticated requests now succeed
+    authed_root = client.get("/", follow_redirects=False)
+    assert authed_root.status_code == 200
+
+    # Logout clears session
+    logout_res = client.post("/logout", follow_redirects=False)
+    assert logout_res.status_code == 302
+    assert client.get("/api/files").status_code == 401
+
+
+def test_login_rate_limits_repeated_failures(client, monkeypatch):
+    from backend import security
+    security.reset_login_rate_limit()
+    monkeypatch.setenv("APP_PASSWORD", "secret-pass")
+
+    for _ in range(5):
+        r = client.post("/login", data={"password": "wrong"}, follow_redirects=False)
+        assert r.status_code == 401
+
+    blocked = client.post("/login", data={"password": "secret-pass"}, follow_redirects=False)
+    assert blocked.status_code == 429
