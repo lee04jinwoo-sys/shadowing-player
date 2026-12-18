@@ -62,7 +62,7 @@ def extract_video_id(url: str) -> str | None:
     return None
 
 
-def _get_cookies_file() -> Optional[str]:
+def _get_cookies_file() -> str | None:
     """Return path to a Netscape cookies.txt file for yt-dlp if configured or present in cache/."""
     env_path = os.getenv("YTDLP_COOKIES_FILE", "").strip()
     if env_path and os.path.isfile(env_path):
@@ -73,7 +73,7 @@ def _get_cookies_file() -> Optional[str]:
     return None
 
 
-def _fetch_youtube_oembed(video_id: str, canonical_url: str) -> Optional[dict]:
+def _fetch_youtube_oembed(video_id: str, canonical_url: str) -> dict | None:
     """Fallback metadata lookup via YouTube oEmbed (no yt-dlp / bot check)."""
     import requests
     try:
